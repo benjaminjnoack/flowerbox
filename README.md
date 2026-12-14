@@ -100,6 +100,8 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   ([plot](bench/2026-12-13-2110-j3-fx-off-1khz-150mv.png)),
   [`bench/2026-12-13-2110-j3-fx-on-1khz-150mv.csv`](bench/2026-12-13-2110-j3-fx-on-1khz-150mv.csv)
   ([plot](bench/2026-12-13-2110-j3-fx-on-1khz-150mv.png)),
-  [manifest](bench/MANIFEST.md). LED1 and the Seed3 user LED, and
-  listening with a guitar, not yet checked.
+  [manifest](bench/MANIFEST.md).
+- 2026-12-13, user, after the 21:10 captures: LED1 works and the Seed3
+  user LED blinks on remote commands; a guitar sounds the same with the
+  effect on and off. flowerbox 37a28ca is verified on hardware.
 
