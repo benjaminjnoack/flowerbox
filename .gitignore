@@ -1,0 +1,12 @@
+# Build output from libDaisy's core/Makefile
+build/
+
+# Python venv for tools/bench (tools/setup.sh)
+.venv/
+
+# Python bytecode
+__pycache__/
+
+# IDE settings
+.idea/
+.vscode/
