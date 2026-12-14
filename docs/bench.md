@@ -84,7 +84,7 @@ This is what "standard" means in a manifest's Setup column (the
     mean little.
   - At low input levels (20 mV) THD is mostly noise: harmonics near
     -80 dBV against a -34 dBV tone read as about 1%.
-- **J3 carries a DC offset** of about +40 to +57 mV, falling over hours. This
+- **J3 carries a DC offset** of tens of mV (+57 mV down to +10 mV over one day), falling over hours. This
   is the output capacitor, not the firmware ([pedal-kit.md](pedal-kit.md#on-the-bench)).
 - **Measure from a script, not by turning knobs.** A knob's position isn't
   recorded and can't be repeated. Over the remote port, settings are exact,

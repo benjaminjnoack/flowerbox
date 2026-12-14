@@ -159,6 +159,9 @@ bypass (output = dry input), 2026-12-13.
   aluminium electrolytic (Panasonic EEEFK1C100R, Pedal BOM Rev4), which has
   the op-amp's ~4.5 V on one side and R77 10K to GND on the other: 57.5 mV /
   10 kΩ ≈ 5.75 µA. Not verified. Harmless to an amp. J5 not measured.
+  Later the same day it was lower still: +10 mV at 21:10 (flowerbox
+  37a28ca, `bench/2026-12-13-2110-*`), consistent with leakage that keeps
+  falling.
 - **Noise at J3, bypass, no input:** 139-154 µV rms in 20 Hz-20 kHz, against
   an AD2 floor of 102 µV rms, so the pedal adds roughly 100 µV rms. Above
   audio: about 1.4 mV rms at 250-290 kHz, source unknown, inaudible.
