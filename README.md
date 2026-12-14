@@ -80,3 +80,8 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   remote-control design and bench tools, with the overdrive DSP removed.
   `build/flowerbox.bin` 99696 bytes (76% of internal flash). Built, not yet
   flashed.
+- 2026-12-13: `tools/new-project.sh Pedal-Test` checked in a scratch
+  directory: clone, submodules from GitHub, library build, venv and `make`
+  in 1 min 45 s; the binary carries `Pedal-Test` for `id`. An example
+  effect in that clone (DaisySP `Tremolo`, LGPL `Tone`, a 4 s `DelayLine`
+  in SDRAM with `DSY_SDRAM_BSS`) built at 105208 bytes. Neither flashed.
