@@ -74,6 +74,21 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
 | `tools/bench/` | `scope.py` (Analog Discovery 2), `pedal_remote.py` |
 | `bench/` | Captures and `MANIFEST.md` |
 
+## To do
+
+- Make the flowerbox base application smaller. The passthrough already uses
+  76% of the 128 KB internal flash, almost all of it libDaisy and the ST
+  HAL (USB, SPI, MIDI UART, I2C, QSPI linked whether used or not). Start
+  from the breakdown and the options in
+  [docs/libdaisy.md, "Footprint"](docs/libdaisy.md#footprint).
+- Time the audio callback: cycles per block, against the budget of 10,000
+  CPU cycles per sample at 480 MHz and 48 kHz. Candidates are the DWT
+  `CYCCNT` counter and libDaisy's `CpuLoadMeter`
+  (`lib/libDaisy/src/util/CpuLoadMeter.h`), with the result readable over
+  the remote (a command, following
+  [docs/remote-control.md](docs/remote-control.md)) so the bench tools can
+  log it. See [docs/libdaisy.md, "Runtime notes"](docs/libdaisy.md#runtime-notes).
+
 ## Status
 
 - 2026-12-13: flowerbox assembled from Pedal-Overdrive (d3c2255): its
