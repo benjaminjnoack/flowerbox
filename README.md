@@ -119,4 +119,21 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
 - 2026-12-13, user, after the 21:10 captures: LED1 works and the Seed3
   user LED blinks on remote commands; a guitar sounds the same with the
   effect on and off. flowerbox 37a28ca is verified on hardware.
+- 2026-12-14 18:50: bench moved to one USB-C hub (AD2, the Seed3's own
+  USB-C and J7; user). 35d3b96 flashed over ROM DFU through the hub (usual
+  `Error 74`); after RESET (user) `id` reports `flowerbox 35d3b96`, `get`
+  works, SW2 on local.
+- 2026-12-14 18:52, J3 noise with W1 off, everything on the hub, J7
+  enumerated and idle, fx on: median of 30 captures 213 µV rms in
+  20 Hz-20 kHz, 49 µV in 20-200 Hz, 61 Hz at -95 dBV, 108 µV in
+  25-35 kHz. That is the "both unplugged" level of the 2026-12-13 USB noise
+  test (205 µV / 58 µV / -87 dBV / 109 µV), without the hum the Seed3's
+  own port added then or J7's 30 kHz line. New: lines at 44.2-44.7 kHz
+  (-86 to -89 dBV, source unknown) raise the total to 50 kHz to 367 µV
+  (286 µV unplugged then). DC -13.8 mV, the first negative offset seen at
+  J3. A 1 kHz 150 mV check right after: gain +0.12 dB, THD 0.07%.
+  Laptop power and dock state not recorded.
+  [`bench/2026-12-14-1852-j3-noise-hub.csv`](bench/2026-12-14-1852-j3-noise-hub.csv)
+  ([plot](bench/2026-12-14-1852-j3-noise-hub.png)),
+  [manifest](bench/MANIFEST.md).
 
