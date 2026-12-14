@@ -132,7 +132,8 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   (-86 to -89 dBV, source unknown) raise the total to 50 kHz to 367 µV
   (286 µV unplugged then). DC -13.8 mV, the first negative offset seen at
   J3. A 1 kHz 150 mV check right after: gain +0.12 dB, THD 0.07%.
-  Laptop power and dock state not recorded.
+  Laptop docked, the Seed3's own USB-C still plugged, AD2 on USB power
+  only (user, 2026-12-14, after the captures).
   [`bench/2026-12-14-1852-j3-noise-hub.csv`](bench/2026-12-14-1852-j3-noise-hub.csv)
   ([plot](bench/2026-12-14-1852-j3-noise-hub.png)),
   [manifest](bench/MANIFEST.md).
