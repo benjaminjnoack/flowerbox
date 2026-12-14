@@ -1,0 +1,82 @@
+# flowerbox
+
+A starter for Daisy Seed3 Pedal dev kit projects. Clone it for each new
+effect ([NEW-PROJECT.md](NEW-PROJECT.md)) and you start with firmware that
+builds and flashes, a remote-control port that test scripts can drive, AD2
+bench tools, and the hardware knowledge to go with it ([docs/](docs/README.md)).
+
+As it stands, the firmware is a clean passthrough: the guitar on IN LEFT
+goes to both outputs, whether the effect is on or bypassed. The effect is a
+hook (`effect.cpp`) for a project to fill in.
+
+## Controls
+
+| Control | Function |
+|---------|----------|
+| Knobs VR1-VR6 | Read and reported as `vr1`…`vr6` (0..1); unused by the passthrough |
+| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass |
+| Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
+| LED1 (red) | Lit while the effect is on |
+| Seed3 user LED (on the module) | Remote-control traffic: lit while a command is handled (at least 50 ms) |
+| SW1, SW4, SW5, FSW1, FSW2, LED2, expression, MIDI | Free |
+
+Connections: guitar into IN LEFT (J2). OUT LEFT (J3) and OUT RIGHT (J5)
+carry the same signal. Power the kit from a 9 V centre-negative supply on its
+barrel jack. Leave the Seed3's own USB-C unplugged except for flashing,
+because a cable there adds hum.
+
+## Remote control
+
+Over USB serial on the **kit's USB-C (J7)**. With SW2 on remote, a script
+sets the knobs and SW3; the hardware is ignored until SW2 goes back.
+
+| Command | Effect |
+|---------|--------|
+| `id` | Project name, firmware revision (`git describe`) and build time |
+| `mode` | `mode remote` or `mode local` (SW2) |
+| `get` | One `state` line: mode, values in effect, physical readings |
+| `set <vr1…vr6> <0..1>` | Set a knob (remote mode only) |
+| `set fx on\|off` | Effect on / bypass (remote mode only) |
+| `stream <0..100>` | `state` lines at that rate (Hz); 0 stops |
+| `help` | The command list |
+
+```sh
+.venv/bin/python tools/bench/pedal_remote.py get
+```
+
+Details and the convention every project keeps to:
+[docs/remote-control.md](docs/remote-control.md).
+
+## Build and flash
+
+```sh
+tools/setup.sh     # once: submodules, libDaisy + DaisySP, bench venv
+make
+make program-dfu   # after BOOT + RESET, on the Seed3's own USB-C
+```
+
+The closing `Error 74` is normal. Afterwards press RESET to bring J7 back,
+and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
+
+## Layout
+
+| Path | What |
+|------|------|
+| `effect.h`, `effect.cpp` | The effect: knob names, `Init`, `SetParams`, `Process`. A project rewrites this |
+| `main.cpp` | Hardware, audio callback, SW2/SW3 handling, LEDs |
+| `pedal_state.h` | State shared by the audio callback and the remote commands |
+| `remote_commands.*` | The remote command set |
+| `remote_serial.*` | Non-blocking line-based USB CDC on J7 |
+| `version.cpp` | Build id for `id` |
+| `lib/` | libDaisy v9.0.0 and DaisySP 599511b (git submodules) |
+| `docs/` | Hardware and workflow knowledge, with sources |
+| `tools/setup.sh`, `tools/new-project.sh` | Setup; cloning a new project |
+| `tools/bench/` | `scope.py` (Analog Discovery 2), `pedal_remote.py` |
+| `bench/` | Captures and `MANIFEST.md` |
+
+## Status
+
+- 2026-12-13: flowerbox assembled from Pedal-Overdrive (d3c2255): its
+  remote-control design and bench tools, with the overdrive DSP removed.
+  `build/flowerbox.bin` 99696 bytes (76% of internal flash). Built, not yet
+  flashed.
