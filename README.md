@@ -184,9 +184,12 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   knob, so VR1 stands in for one): every step +0.20 dB, THD 0.06-0.08%,
   peaks +154/-154 mV, DC +5 mV, so no change across the sweep, as
   expected. fx off over J7: +0.20 dB, THD 0.06%. Gain is 0.09 dB above
-  db65c03 on 2026-12-14 (+0.11 dB); that is the same
-  firmware path. The difference wasn't investigated and is probably the
-  setup. Local mode, physical knobs and SW2 switching not exercised this time.
+  db65c03 on 2026-12-14 (+0.11 dB) through the same firmware path: the
+  first capture with the probes on the wires of cut guitar-cable ends in
+  J2/J3 instead of clipped to the jacks (changed late on 2026-12-14,
+  user; docs/bench.md "Standard setup"). Treated as the new setup's
+  baseline, not investigated further. Local mode, physical knobs and SW2
+  switching not exercised this time.
   [`bench/2026-12-15-0742-j3-param-vr1-readcontrols.csv`](bench/2026-12-15-0742-j3-param-vr1-readcontrols.csv)
   ([plot](bench/2026-12-15-0742-j3-param-vr1-readcontrols.png)),
   [`bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.csv`](bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.csv)

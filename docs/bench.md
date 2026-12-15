@@ -56,9 +56,19 @@ This is what "standard" means in a manifest's Setup column (the
 `scope.py --setup` default):
 
 - BNC adapter: JP4 (W1) 0 Ω, JP2/JP3 (CH1/CH2) DC. Probes ×1.
-- W1 probe tip on **J2 tip** (IN LEFT), grabber on J2 sleeve.
-- CH1 probe tip on **J3 tip** (OUT LEFT), grabber on J3 sleeve. CH2 unused,
-  or on J2 with `--ch2-ref` for gain and phase against the real input.
+- W1 to **J2** (IN LEFT) and CH1 to **J3** (OUT LEFT) through two
+  ends of a cut-up guitar cable plugged into the jacks: probe tip on the
+  cable's inner wire (jack tip), grabber on its shield (sleeve). CH2
+  unused, or on the input cable with `--ch2-ref` for gain and phase
+  against the real input.
+- Until the evening of 2026-12-14 the probes were clipped onto the
+  outside of the jacks instead. The gain read against W1 is about
+  0.09 dB higher with the cable ends (+0.20 dB against +0.11 dB in
+  passthrough, 1 kHz 150 mV), with distortion unchanged. Compare gain
+  only between captures taken the same way, or use `--ch2-ref`. The
+  change is placed only by date: last capture with the clips at 20:41 on
+  2026-12-14, first with the cable ends at 07:42 on 2026-12-15 (user:
+  "fairly late" the night before).
 - Kit on the 9 V barrel jack. The **Seed3's own USB-C unplugged**. The kit's
   J7 unplugged too, unless controls are set over it (working rules). No amp.
 - **Laptop on battery, undocked.** On a USB-C dock that supplied power,
