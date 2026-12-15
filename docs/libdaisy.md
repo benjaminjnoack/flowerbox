@@ -170,6 +170,14 @@ codec and the block size.
   (`src/util/CpuLoadMeter.h`) is the alternative: it times with TIM2
   (`System::GetTick()`, `src/sys/system.cpp:576-579`) and gives only a
   smoothed ratio.
+- **Baseline, flowerbox's passthrough** (e22778a, 2026-12-15 16:50,
+  README Status): about 2260 cycles per block, 0.47% of the block; the
+  effect's share (`SetParams` + `Process`) 983; maximum about 2400-3000
+  (the highest right after boot). USB traffic on J7 (100 Hz streaming,
+  back-to-back commands) raised the maximum by at most 60 cycles. So
+  nearly all of the 480,000 cycles per block are a pedal's. The time
+  between callbacks read 479,729-479,915 cycles, about 0.03% under the
+  nominal 480,000; why (clock tree or codec rate) is not known.
 - `System::GetNow()` is milliseconds since start; `System::Delay(ms)` busy
   waits.
 - **Stale comments in libDaisy:** `DaisySeed::Init`'s comment says it starts
