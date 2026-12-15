@@ -160,7 +160,11 @@ Q 0.7, three mid frequencies 0.63 octave apart overlapped heavily.
 - Put large buffers in the 64 MB SDRAM with `DSY_SDRAM_BSS`, and clear them
   in `Init()` ([seed3.md](seed3.md#memory)). For a `DelayLine` that means a
   static instance: `static DelayLine<float, 48000 * 4> DSY_SDRAM_BSS delay;`.
-  SDRAM has not been exercised on this kit yet.
+  This works on the kit ([seed3.md](seed3.md#memory)).
+- **CPU:** `ReverbSc` in SDRAM, a Dattorro plate (about 36000 floats in
+  SRAM) and a 100-allpass spring model running together, with tight,
+  tone and a pre-delay, took 37.6% of the block on average and 44% at
+  peak (`cpu`, verb-garden a425d05, 2026-12-15). Not split per module.
 - Flash is the tighter limit: see [libdaisy.md](libdaisy.md#footprint).
 
 ## Level
