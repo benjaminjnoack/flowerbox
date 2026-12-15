@@ -66,9 +66,9 @@ This is what "standard" means in a manifest's Setup column (the
   0.09 dB higher with the cable ends (+0.20 dB against +0.11 dB in
   passthrough, 1 kHz 150 mV), with distortion unchanged. Compare gain
   only between captures taken the same way, or use `--ch2-ref`. The
-  change is placed only by date: last capture with the clips at 20:41 on
-  2026-12-14, first with the cable ends at 07:42 on 2026-12-15 (user:
-  "fairly late" the night before).
+  change came between the last capture with the clips (20:41 on
+  2026-12-14) and the start of a BOSS OD-3 profile at 22:14 the same
+  evening, for which the cable ends were made (user, 2026-12-15).
 - Kit on the 9 V barrel jack. The **Seed3's own USB-C unplugged**. The kit's
   J7 unplugged too, unless controls are set over it (working rules). No amp.
 - **Laptop on battery, undocked.** On a USB-C dock that supplied power,

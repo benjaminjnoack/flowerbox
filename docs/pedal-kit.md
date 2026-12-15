@@ -152,7 +152,10 @@ Kit on the barrel jack, Analog Discovery 2 tone into J2, scope on J3
 bypass (output = dry input), 2026-12-13.
 
 - **Bypass is unity gain:** 1 kHz at 150 mV peak passes J2 → J3 at +0.11 to
-  +0.12 dB, with 0.07-0.08% THD. That THD is this setup's floor.
+  +0.12 dB, with 0.07-0.08% THD. That THD is this setup's floor. With the
+  probes on cable ends in the jacks (from 2026-12-14 evening, bench.md
+  "Standard setup") the same path reads +0.20 dB, THD 0.06-0.08%
+  (flowerbox 0a649b7, 2026-12-15 07:42).
 - **J3 carries a DC offset of about +40 to +57 mV**, falling slowly over
   hours, with or without input. The scope reads 0 V with its probe shorted
   at J3, so the offset is on the jack. Likely leakage through C42, a 10 µF
