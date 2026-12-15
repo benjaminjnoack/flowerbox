@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/flowerbox.svg" alt="A white flowerbox full of smiling daisies" width="100%"></p>
+
 # flowerbox
 
 The shared base of Daisy Seed3 Pedal dev kit projects. Each pedal is its
