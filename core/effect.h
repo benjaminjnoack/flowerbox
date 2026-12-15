@@ -43,7 +43,7 @@ enum class Source
     kRemote, // no hardware: `initial` in local mode, "set" in remote mode
     kSw1,    // ON-OFF-ON toggle: choices[0] at libDaisy's POS_LEFT (D7
              // low), [1] centre, [2] POS_RIGHT (D8 low); needs 3 choices.
-             // Which lever direction is POS_LEFT is not yet recorded
+             // POS_LEFT is the lever towards the USB-C ports
              // (docs/pedal-kit.md "Controls in firmware")
     kSw4,    // tactile buttons and footswitches: each press steps to the
     kSw5,    // next value, wrapping round

@@ -116,8 +116,10 @@ v9.0.0).
 - **ON-OFF-ON toggle SW1:** `Switch3` on D7/D8, commented "wired opposite
   from expected" (`src/pedal_devkit.cpp:8`). `POS_LEFT` = D7 low,
   `POS_RIGHT` = D8 low, centre = neither (`src/hid/switch3.h:12-16`, `29-35`);
-  the template prints them as "L" / "C" / "R". Which physical lever direction
-  gives `POS_LEFT` was not recorded.
+  the template prints them as "L" / "C" / "R". **`POS_LEFT` = lever towards
+  the USB-C ports, `POS_RIGHT` = lever away from them**, towards the knobs
+  (user, 2026-12-15, on verb-garden a368240: LED2 showed the setting's
+  index 0 with the lever towards the USB-C ports, 1 in the centre, 2 away).
 - **Controls read wrong for a moment after reset.** In the first audio
   callbacks, the pots read 0 and the switches read open until the ADC and
   debouncing settle. Firmware that latches control values at startup must
