@@ -191,3 +191,21 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   [`bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.csv`](bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.csv)
   ([plot](bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.png)),
   [manifest](bench/MANIFEST.md).
+- 2026-12-15 16:50: e22778a (`cpu` command, audio callback timed with DWT
+  `CYCCNT`; 101656 bytes, 78%) flashed over ROM DFU after BOOT+RESET
+  (user; usual `Error 74`), J7 back after RESET (user). `id` reports
+  `flowerbox e22778a`, board in remote mode. The counter runs: `cpu`
+  gives the passthrough callback 2226-2369 cycles per block, mean 2258-2267
+  (0.47% load), the effect's share (`SetParams` + `Process`) 983, maximum
+  2985 since boot and 2345-2474 after `cpu reset`. `period` read
+  479,729-479,915 cycles, about 0.03% under the nominal 480,000. Streaming
+  `state` at 100 Hz for 5 s (501 lines) and 200 `get` commands in a row
+  raised the maximum by at most 60 cycles. `cpu reset`, `cpu foo` (`err`),
+  `set vr1`, `set fx on|off`, a bad knob value, an unknown command and
+  `help` all behave as specified. 1 kHz 150 mV into J2, J3 with J7
+  connected, fx on over J7: +0.21 dB, THD 0.08%, peaks +154/-154 mV,
+  DC +1 mV, the same as 0a649b7 at 07:42 (+0.20 dB, 0.06-0.08%). The
+  manifest row carries the `cpu` line. Local mode not exercised.
+  [`bench/2026-12-15-1650-j3-fx-on-1khz-150mv-cpu.csv`](bench/2026-12-15-1650-j3-fx-on-1khz-150mv-cpu.csv)
+  ([plot](bench/2026-12-15-1650-j3-fx-on-1khz-150mv-cpu.png)),
+  [manifest](bench/MANIFEST.md).
