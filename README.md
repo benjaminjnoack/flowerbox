@@ -137,4 +137,13 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   [`bench/2026-12-14-1852-j3-noise-hub.csv`](bench/2026-12-14-1852-j3-noise-hub.csv)
   ([plot](bench/2026-12-14-1852-j3-noise-hub.png)),
   [manifest](bench/MANIFEST.md).
+- 2026-12-14 18:59, the same test after the user re-attached the AD2's
+  power supply and replugged its USB. The AD2's Auxiliary Monitor still
+  read 0.000 V / 0.000 A (USB 4.61-4.64 V, 0.33-0.34 A), so the supply was
+  not in use. Medians of 30: 214 µV in 20 Hz-20 kHz, 48 µV in 20-200 Hz,
+  61 Hz at -97 dBV, 106 µV in 25-35 kHz, total to 50 kHz 355 µV; the
+  44-46 kHz lines remain. Same as 18:52. 1 kHz check: +0.11 dB, THD 0.08%.
+  [`bench/2026-12-14-1859-j3-noise-hub-ad2-aux.csv`](bench/2026-12-14-1859-j3-noise-hub-ad2-aux.csv)
+  ([plot](bench/2026-12-14-1859-j3-noise-hub-ad2-aux.png)),
+  [manifest](bench/MANIFEST.md).
 
