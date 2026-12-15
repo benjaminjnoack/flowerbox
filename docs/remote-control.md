@@ -39,9 +39,11 @@ Implemented in `core/remote_commands.cpp`.
 | `set <setting> <value>` | `ok <setting>=<value>` | The pedal's settings (below); none in flowerbox's passthrough |
 | `set match on\|off` | `ok match=…` | A setting, not in flowerbox. Add it to any effect with a level follower or compressor, as a remote-only test switch that bypasses the follower while measuring ([bench.md](bench.md#frequency-response)); `scope.py response` uses it if present |
 | `stream <0..100>` | `ok stream <hz>`, then `state` lines | 0 stops |
+| `cpu` | `cpu block=<n> avg=<n> max=<n> fx=<n> period=<n> load=<%>% peak=<%>%` | The audio callback's time in CPU cycles: the last block, the mean over the last 1024 blocks (about 1 s), the longest since start or `cpu reset`, the effect's mean share (`SetParams` + `Process`), and the cycles from one callback to the next. `load` and `peak` are `avg` and `max` as a percentage of `period`. `scope.py` adds this line to each manifest row ([libdaisy.md](libdaisy.md#runtime-notes)) |
+| `cpu reset` | `ok cpu reset` | Restarts `max`; the reply comes after the callback has cleared it |
 | `help` | several `help …` lines | |
 
-Replies start with `ok`, `err`, `state`, `mode`, `id` or `help`. In local
+Replies start with `ok`, `err`, `state`, `mode`, `id`, `cpu` or `help`. In local
 mode `set` replies `err local mode: flip SW2 to remote`. Values are printed
 with three decimals by hand, because newlib-nano's `printf` has no `%f`, and
 parsed by hand, because `strtof` adds about 6 KB of flash.

@@ -102,7 +102,8 @@ This is what "standard" means in a manifest's Setup column (the
   is the output capacitor, not the firmware ([pedal-kit.md](pedal-kit.md#on-the-bench)).
 - **Measure from a script, not by turning knobs.** A knob's position isn't
   recorded and can't be repeated. Over the remote port, settings are exact,
-  and `scope.py` writes the values in effect into each manifest row.
+  and `scope.py` writes the values in effect into each manifest row,
+  with the audio callback's cycle counts (`cpu`).
 - **Close WaveForms before running `scope.py`:** only one program can hold
   the AD2.
 
@@ -178,4 +179,5 @@ Why a multitone:
 - J5 (OUT RIGHT): offset and noise.
 - The source of the 30 kHz line with USB active, and of the 250-290 kHz
   noise.
-- CPU load per audio block (DWT `CYCCNT`) and boot time to first audio.
+- Boot time to first audio. (CPU load per audio block: the `cpu` remote
+  command, [libdaisy.md](libdaisy.md#runtime-notes).)

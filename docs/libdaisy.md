@@ -111,6 +111,7 @@ MIDI handler's event queue, `FIFO<MidiEvent, 256>` (`src/hid/midi.h:255`).
 | libDaisy's Pedal-DevKit-Template as shipped (`DEBUG = 1`, `-Og`, FatFS) | 98864 B | 75% |
 | flowerbox (passthrough + USB CDC remote control), 2026-12-13 | 99696 B | 76% |
 | flowerbox with settings in `core/` (`kSettings`, `UpdateUi`), 2026-12-14 | 101060 B | 77% |
+| flowerbox with the `cpu` command (DWT `CYCCNT` timing), 2026-12-15 | 101664 B | 78% |
 | Pedal-Overdrive d3c2255 (overdrive, EQ, level matching, remote control) | 106200 B | 81% |
 
 So an effect has roughly 27 KB of flash left for its own code and DaisySP.
@@ -154,9 +155,21 @@ codec and the block size.
 
 - Audio and the knobs run on DMA. The ADC converts continuously into memory
   (`src/per/adc.cpp:245`, `:387`); switches are polled once per block.
-- At 480 MHz and 48 kHz there are 10,000 CPU cycles per sample. CPU load has
-  not been measured on any project; the DWT `CYCCNT` cycle counter is the
-  tool for it.
+- At 480 MHz and 48 kHz there are 10,000 CPU cycles per sample, 480,000
+  per 48-sample block. **CPU load:** `core/main.cpp` reads the Cortex-M7's
+  cycle counter, DWT `CYCCNT` (RM0433 60.6.2, pp. 3214-3217), at the start
+  of `AudioCallback`, before `SetParams`, and at its end; the remote `cpu`
+  command reports the result ([remote-control.md](remote-control.md#command-convention)).
+  It counts flowerbox's callback only: libDaisy's conversion between the
+  codec's integers and floats around it (`src/hid/audio.cpp:275`) and the
+  interrupt entry are outside the count, so the real load is somewhat
+  higher. Higher-priority interrupts (USB) that preempt the callback are
+  inside it, which `max` shows. Enabling the counter needs `DEMCR.TRCENA`
+  and a key in the DWT's lock register, not described in RM0433
+  ([errata.md](errata.md) E19). libDaisy's `CpuLoadMeter`
+  (`src/util/CpuLoadMeter.h`) is the alternative: it times with TIM2
+  (`System::GetTick()`, `src/sys/system.cpp:576-579`) and gives only a
+  smoothed ratio.
 - `System::GetNow()` is milliseconds since start; `System::Delay(ms)` busy
   waits.
 - **Stale comments in libDaisy:** `DaisySeed::Init`'s comment says it starts

@@ -45,6 +45,7 @@ sets the knobs and SW3; the hardware is ignored until SW2 goes back.
 | `set fx on\|off` | Effect on / bypass (remote mode only) |
 | `set <setting> <value>` | A pedal's settings (none in the passthrough) |
 | `stream <0..100>` | `state` lines at that rate (Hz); 0 stops |
+| `cpu`, `cpu reset` | Audio callback time in CPU cycles (last, mean, max, the effect's share) and as a load in %; `reset` restarts the max |
 | `help` | The command list |
 
 ```sh
@@ -92,13 +93,6 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   HAL (USB, SPI, MIDI UART, I2C, QSPI linked whether used or not). Start
   from the breakdown and the options in
   [docs/libdaisy.md, "Footprint"](docs/libdaisy.md#footprint).
-- Time the audio callback: cycles per block, against the budget of 10,000
-  CPU cycles per sample at 480 MHz and 48 kHz. Candidates are the DWT
-  `CYCCNT` counter and libDaisy's `CpuLoadMeter`
-  (`lib/libDaisy/src/util/CpuLoadMeter.h`), with the result readable over
-  the remote (a command, following
-  [docs/remote-control.md](docs/remote-control.md)) so the bench tools can
-  log it. See [docs/libdaisy.md, "Runtime notes"](docs/libdaisy.md#runtime-notes).
 
 ## Status
 
