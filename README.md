@@ -155,4 +155,23 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   [`bench/2026-12-14-1859-j3-noise-hub-ad2-aux.csv`](bench/2026-12-14-1859-j3-noise-hub-ad2-aux.csv)
   ([plot](bench/2026-12-14-1859-j3-noise-hub-ad2-aux.png)),
   [manifest](bench/MANIFEST.md).
-
+- 2026-12-14 19:38: db65c03 (core/, pedal.mk, settings in `core/effect.h`;
+  passthrough 101060 bytes, 77%) flashed over ROM DFU (usual `Error 74`);
+  J7 back after RESET (user). LED1 works (user, after the flash). Over J7: `id`
+  reports `flowerbox db65c03`; `mode`, `get` and `help` unchanged in form
+  (no settings declared); `set` refused in local mode; after the user
+  flipped SW2 (about 19:44) `mode remote`, `set vr1`, `set fx on|off` work, and
+  out-of-range or non-numeric knob values, a bad `fx` argument, unknown
+  names and an unknown command get `err`. 1 kHz 150 mV into J2, J3 with
+  J7 connected: local bypass +0.11 dB, THD 0.07%; remote fx on +0.11 dB,
+  THD 0.07%; remote fx off +0.12 dB, THD 0.07%; peaks +/-153 mV, DC +5 mV.
+  The same as 37a28ca at 21:10 on 2026-12-13. Settings, `UpdateUi` and
+  SW1/footswitch reading were not exercised (the passthrough declares
+  none). Not listened to with a guitar.
+  [`bench/2026-12-14-1943-j3-fx-off-1khz-150mv.csv`](bench/2026-12-14-1943-j3-fx-off-1khz-150mv.csv)
+  ([plot](bench/2026-12-14-1943-j3-fx-off-1khz-150mv.png)),
+  [`bench/2026-12-14-1945-j3-fx-on-1khz-150mv.csv`](bench/2026-12-14-1945-j3-fx-on-1khz-150mv.csv)
+  ([plot](bench/2026-12-14-1945-j3-fx-on-1khz-150mv.png)),
+  [`bench/2026-12-14-1945-j3-fx-off-1khz-150mv-remote.csv`](bench/2026-12-14-1945-j3-fx-off-1khz-150mv-remote.csv)
+  ([plot](bench/2026-12-14-1945-j3-fx-off-1khz-150mv-remote.png)),
+  [manifest](bench/MANIFEST.md).
