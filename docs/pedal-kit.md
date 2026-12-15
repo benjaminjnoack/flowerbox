@@ -83,6 +83,12 @@ All from Pedal schematic p. 4 unless stated.
 - **Mono effects:** put the guitar in IN LEFT (J2, `in[0]`) and write both
   `out[0]` and `out[1]`. With nothing plugged into J4, its tip is held to
   GND through 10K (Pedal schematic p. 3), so `in[1]` is silence, not a copy.
+- **The audio jacks are mono:** J2-J5 are switched 1/4" jacks, but only tip
+  and sleeve are wired. Sleeve is GND; ring and the ring and sleeve normals
+  are not connected. On J2/J4 the tip normal goes to GND through R64/R65
+  10K; on J3/J5 it is not connected (Pedal schematic p. 3). A TRS plug's
+  ring is left open, so a cable with ring tied to sleeve changes nothing.
+  Only J6 (expression) uses its ring, for +5V_A through R46 100R.
 - **Seed3 limits:** audio inputs ±1.8 V, AC-coupled; outputs 0 dBFS at
   1 Vrms (Seed3 DS pp. 4, 7). The kit's stages scale around this; measured
   end to end, bypass is unity (below).
