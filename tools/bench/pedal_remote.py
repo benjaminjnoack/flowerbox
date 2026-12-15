@@ -13,9 +13,12 @@ docs/remote-control.md:
                           "fx on|off" (effect / bypass) by convention,
                           "match on|off" if it has a level follower
   stream <hz>             "state" lines at up to 100 Hz; 0 stops
+  cpu                     audio callback time: "cpu block=... avg=... max=...
+                          fx=... period=... load=...% peak=...%" (cycles)
+  cpu reset               restart the max
   help                    the firmware's own command list (several lines)
 
-Replies start with ok, err, state, mode or id (help: help). "set" works only with SW2
+Replies start with ok, err, state, mode, id or cpu (help: help). "set" works only with SW2
 in the remote position.
 
 Examples:
@@ -23,6 +26,7 @@ Examples:
   pedal_remote.py get
   pedal_remote.py set drive 0.7
   pedal_remote.py mode
+  pedal_remote.py cpu
   pedal_remote.py monitor --hz 10     # print streamed state lines until Ctrl-C
 
 Used as a module by scope.py. Standard library only.
@@ -38,7 +42,7 @@ import time
 import tty
 
 PORT_GLOB = "/dev/serial/by-id/usb-Electrosmith_Daisy_Seed_External*-if00"
-REPLY_PREFIXES = ("ok", "err", "state", "mode", "id")
+REPLY_PREFIXES = ("ok", "err", "state", "mode", "id", "cpu")
 
 
 class PedalError(RuntimeError):
@@ -129,6 +133,10 @@ class Pedal:
         if isinstance(value, float):
             value = f"{value:.4f}"
         return self.command(f"set {name} {value}")
+
+    def cpu(self):
+        """The audio callback timing from a "cpu" line, as a dict of strings."""
+        return dict(item.split("=", 1) for item in self.command("cpu").split()[1:] if "=" in item)
 
     def mode(self):
         """'remote' or 'local' (toggle SW2)."""

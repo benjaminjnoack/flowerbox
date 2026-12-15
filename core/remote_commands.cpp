@@ -11,9 +11,11 @@
 //                          of the setting's value names
 //                          ("set" needs SW2 in the remote position)
 //   stream <hz>            send "state" lines at up to 100 Hz; 0 stops
+//   cpu                    one "cpu" line: audio callback time in cycles
+//   cpu reset              restart the "max" of "cpu"
 //   help
 //
-// Replies start with "ok", "err", "state", "mode", "id" or "help". "set"
+// Replies start with "ok", "err", "state", "mode", "id", "cpu" or "help". "set"
 // replies only after the audio callback has run with the new value. This is
 // the convention in docs/remote-control.md; tools/bench/pedal_remote.py and
 // scope.py depend on it. A pedal adds settings (a 3-position switch, a
@@ -108,6 +110,28 @@ void SendState()
         l << (i ? "," : "") << v;
     }
     remote::SendLine(l.buf);
+}
+
+// "cpu": the audio callback's cost in CPU cycles (main.cpp, DWT CYCCNT)
+// and as a share of the time between callbacks.
+void SendCpu()
+{
+    const uint32_t last = pedal.cyc_last, avg = pedal.cyc_avg,
+                   max = pedal.cyc_max, fx = pedal.cyc_fx_avg,
+                   period = pedal.cyc_period;
+    // Before the second callback there is no period yet: use the nominal
+    // block, 48 samples x 10,000 cycles (480 MHz / 48 kHz).
+    const uint32_t budget = period ? period : 480000;
+    char           buf[160], load[16], peak[16];
+    Fmt3(load, sizeof load, 100.0f * avg / budget);
+    Fmt3(peak, sizeof peak, 100.0f * max / budget);
+    snprintf(buf, sizeof buf,
+             "cpu block=%lu avg=%lu max=%lu fx=%lu period=%lu load=%s%% "
+             "peak=%s%%",
+             static_cast<unsigned long>(last), static_cast<unsigned long>(avg),
+             static_cast<unsigned long>(max), static_cast<unsigned long>(fx),
+             static_cast<unsigned long>(period), load, peak);
+    remote::SendLine(buf);
 }
 
 // Waits until the audio callback has started and finished a run after the
@@ -242,7 +266,7 @@ void SendHelp()
         l << (i ? "|" : "") << effect::kKnobNames[i];
     l << "> <0..1>";
     remote::SendLine(l.buf);
-    remote::SendLine("help set fx on|off | mode | stream <0..100 Hz>");
+    remote::SendLine("help set fx on|off | mode | stream <0..100 Hz> | cpu [reset]");
     for(int i = 0; i < pedal.num_settings; i++)
     {
         const effect::Setting& s = effect::kSettings[i];
@@ -300,6 +324,19 @@ void HandleCommand(char* line)
         char reply[32];
         snprintf(reply, sizeof reply, "ok stream %d", hz);
         remote::SendLine(reply);
+    }
+    else if(strcmp(cmd, "cpu") == 0)
+    {
+        if(!arg1)
+            SendCpu();
+        else if(strcmp(arg1, "reset") == 0)
+        {
+            pedal.cyc_reset = true;
+            WaitApplied();
+            remote::SendLine("ok cpu reset");
+        }
+        else
+            remote::SendLine("err cpu takes no argument or reset");
     }
     else if(strcmp(cmd, "id") == 0)
     {

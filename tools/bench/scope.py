@@ -19,7 +19,7 @@ directory. When the pedal's
 remote-control port (kit USB-C J7, pedal_remote.py next to this script)
 is connected, the manifest's firmware column gives the flashed build's
 revision as the pedal reports it, and the note ends with the pedal's state
-line (exact knob values). --set "drive=0.7 fx=on" sets controls before
+line (exact knob values) and its "cpu" line (audio callback cycles). --set "drive=0.7 fx=on" sets controls before
 the capture (parameter names are the firmware's own).
 
 Every saved file lands in the project's bench/ directory (default: bench/
@@ -333,6 +333,10 @@ def manifest_row(files, mode_signal, capture, results, setup, note):
             note = (note + " " if note else "") + "Pedal " + PEDAL.get()
         except pedal_mod.PedalError as e:
             note = (note + " " if note else "") + f"(pedal state not read: {e})"
+        try:
+            note += " " + PEDAL.command("cpu")
+        except pedal_mod.PedalError:
+            pass  # firmware from before the "cpu" command
     cell = lambda s: str(s).replace("|", "\\|").replace("\n", " ")
     flist = "<br>".join(f"`{f.name}`" for f in files)
     row = "| " + " | ".join(cell(c) for c in (flist, firmware_ref(), mode_signal, capture, results, setup, note or "")) + " |\n"

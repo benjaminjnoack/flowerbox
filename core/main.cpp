@@ -162,13 +162,68 @@ bool ReadControls(effect::Params& p)
 }
 } // namespace
 
+namespace
+{
+// Starts the Cortex-M7's cycle counter, DWT CYCCNT, which counts core
+// clock cycles (RM0433 60.6.2, pp. 3214-3217: CYCCNTENA is DWT_CTRL bit 0).
+// The DWT only runs with DEMCR.TRCENA set, and on the Cortex-M7 its lock
+// access register must get the key before DWT_CTRL can be written (CMSIS
+// in libDaisy Drivers/CMSIS_5/CMSIS/Core/Include/core_cm7.h:1154, 1653, 1702;
+// neither is described in RM0433 or PM0253, see docs/errata.md E19).
+void EnableCycleCounter()
+{
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->LAR    = 0xC5ACCE55;
+    DWT->CYCCNT = 0;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+// Callback timing (audio callback only): the window sums behind
+// pedal.cyc_avg and pedal.cyc_fx_avg.
+uint32_t cyc_prev_start = 0;
+uint32_t cyc_sum        = 0;
+uint32_t cyc_fx_sum     = 0;
+uint32_t cyc_blocks     = 0;
+
+// Publishes one callback's timing. Unsigned subtraction keeps the
+// differences right across CYCCNT's wrap (every 8.9 s at 480 MHz).
+void RecordTiming(uint32_t t_start, uint32_t t_fx, uint32_t t_end)
+{
+    const uint32_t total = t_end - t_start;
+    if(cyc_prev_start != 0)
+        pedal.cyc_period = t_start - cyc_prev_start;
+    cyc_prev_start = t_start;
+    pedal.cyc_last = total;
+    if(pedal.cyc_reset)
+    {
+        pedal.cyc_max   = 0;
+        pedal.cyc_reset = false;
+    }
+    if(total > pedal.cyc_max)
+        pedal.cyc_max = total;
+    cyc_sum += total;
+    cyc_fx_sum += t_end - t_fx;
+    if(++cyc_blocks == kCpuWindow)
+    {
+        pedal.cyc_avg    = cyc_sum / kCpuWindow;
+        pedal.cyc_fx_avg = cyc_fx_sum / kCpuWindow;
+        cyc_sum = cyc_fx_sum = cyc_blocks = 0;
+    }
+}
+} // namespace
+
+// The cycle counts cover this function only: libDaisy's conversion between
+// the codec's integers and floats around it (src/hid/audio.cpp:275) and the
+// interrupt entry are not counted.
 void AudioCallback(AudioHandle::InputBuffer  in,
                    AudioHandle::OutputBuffer out,
                    size_t                    size)
 {
-    effect::Params p  = {};
-    const bool     on = ReadControls(p);
+    const uint32_t t_start = DWT->CYCCNT;
+    effect::Params p       = {};
+    const bool     on      = ReadControls(p);
 
+    const uint32_t t_fx = DWT->CYCCNT;
     effect::SetParams(p);
     for(size_t i = 0; i < size; i++)
     {
@@ -180,6 +235,7 @@ void AudioCallback(AudioHandle::InputBuffer  in,
     }
 
     pedal.block_count = pedal.block_count + 1;
+    RecordTiming(t_start, t_fx, DWT->CYCCNT);
 }
 
 int main(void)
@@ -187,6 +243,7 @@ int main(void)
     hw.Init(); // Seed3 at 480 MHz, audio 48 kHz, 48-sample blocks
     InitSettings();
     effect::Init(hw.seed.AudioSampleRate());
+    EnableCycleCounter();
 
     hw.seed.StartAudio(AudioCallback);
     remote_commands::Init();

@@ -34,7 +34,21 @@ struct PedalState
     // Counts audio callbacks; "set" waits for it to advance twice so the
     // reply means the new value is in use.
     volatile uint32_t block_count;
+
+    // Audio callback timing in CPU cycles (DWT CYCCNT, main.cpp), written
+    // by the audio callback; read by the "cpu" command.
+    volatile uint32_t cyc_last;   // the last callback, start to end
+    volatile uint32_t cyc_max;    // longest since start or "cpu reset"
+    volatile uint32_t cyc_avg;    // mean over the last kCpuWindow blocks
+    volatile uint32_t cyc_fx_avg; // the effect's share: SetParams + Process
+    volatile uint32_t cyc_period; // from one callback's start to the next
+    // Set by "cpu reset" (main loop); the callback clears cyc_max and this.
+    volatile bool cyc_reset;
 };
+
+// Blocks per cyc_avg window (about 1 s at 1 kHz). A power of two; the sum
+// fits in 32 bits while a block takes under 2^32 / 1024 = 4.19 M cycles.
+constexpr uint32_t kCpuWindow = 1024;
 
 extern PedalState pedal;
 
