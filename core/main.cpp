@@ -94,9 +94,26 @@ effect::UpdateUi(Hardware& hw, const effect::Params& p, bool on)
     (void)on;
 }
 
-void AudioCallback(AudioHandle::InputBuffer  in,
-                   AudioHandle::OutputBuffer out,
-                   size_t                    size)
+namespace
+{
+// Reads the hardware controls, picks local or remote values, publishes
+// them in pedal.*_eff and fills p. Returns whether the effect is on.
+//
+// Called from the audio callback, once per block (1 kHz at 48 kHz /
+// 48 samples), rather than from a timer interrupt of its own:
+// - libDaisy expects this rate: the pots' slew is set up for 1000 Hz
+//   (libDaisy src/pedal_devkit.cpp:32, src/hid/ctrl.cpp:15) and
+//   Switch::Debounce() samples at most once per ms
+//   (src/hid/switch.cpp:30-36), so a timer would do the same work.
+// - Each block gets one consistent set of parameters, applied by
+//   SetParams() right before Process() on the same interrupt. A timer
+//   would need a handoff (double buffer or sequence counter) so audio
+//   never sees half-written values, and the DaisySP objects must still
+//   only be touched from the callback.
+// - block_count marks "controls applied": the remote "set" reply
+//   (remote_commands.cpp WaitApplied()) and the settle time below rely
+//   on it.
+bool ReadControls(effect::Params& p)
 {
     hw.UpdateAllControls();
 
@@ -129,7 +146,6 @@ void AudioCallback(AudioHandle::InputBuffer  in,
     }
     pedal.remote_mode = remote;
 
-    effect::Params p = {};
     for(int i = 0; i < effect::kNumKnobs; i++)
     {
         p.knob[i]         = remote ? pedal.knob_remote[i] : pedal.knob_phys[i];
@@ -142,6 +158,16 @@ void AudioCallback(AudioHandle::InputBuffer  in,
     }
     const bool on = remote ? pedal.fx_remote : pedal.fx_phys;
     pedal.fx_eff  = on;
+    return on;
+}
+} // namespace
+
+void AudioCallback(AudioHandle::InputBuffer  in,
+                   AudioHandle::OutputBuffer out,
+                   size_t                    size)
+{
+    effect::Params p  = {};
+    const bool     on = ReadControls(p);
 
     effect::SetParams(p);
     for(size_t i = 0; i < size; i++)
