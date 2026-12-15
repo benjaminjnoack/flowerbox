@@ -60,6 +60,12 @@ even while the main loop is busy or stalled. Keep anything that can block
 `hw.seed.SetAudioBlockSize(n)` changes the block size (DaisySP's demos use
 4); larger blocks cost latency, smaller ones cost CPU.
 
+[audio-path.svg](audio-path.svg) draws the whole path: J2 → codec → SAI1
+→ circular DMA → ping-pong buffers in SRAM1 → the callback in the DMA
+interrupt → back out to J3/J5, with the main loop and controls beside it.
+
+![flowerbox audio path](audio-path.svg)
+
 ## USB serial: use `remote_serial`, not the Logger
 
 libDaisy's `Logger` (`seed.StartLog()`, `PrintLine`) **blocks the main loop**:
