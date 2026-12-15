@@ -79,7 +79,12 @@ Move to flowerbox $new
 flowerbox $old..$new:
 $log
 MSG
-        echo "== committed; flash and check the pedal before relying on it"
+        # Relink so the binary's "id" names the new commit: the build above
+        # ran before it and reports the old one with -dirty (pedal.mk
+        # rebuilds version.o every time).
+        make -s >/dev/null 2>&1 || { echo "rebuild after the commit failed: run make" >&2; exit 1; }
+        echo "== committed and rebuilt as $(git describe --always --dirty);" \
+            "flash and check the pedal before relying on it"
     else
         echo "== flowerbox/ moved, not committed (git add flowerbox to keep it)"
     fi
