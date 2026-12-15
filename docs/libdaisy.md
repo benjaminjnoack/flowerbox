@@ -110,12 +110,14 @@ MIDI handler's event queue, `FIFO<MidiEvent, 256>` (`src/hid/midi.h:255`).
 |-------|--------|----------------|
 | libDaisy's Pedal-DevKit-Template as shipped (`DEBUG = 1`, `-Og`, FatFS) | 98864 B | 75% |
 | flowerbox (passthrough + USB CDC remote control), 2026-12-13 | 99696 B | 76% |
+| flowerbox with settings in `core/` (`kSettings`, `UpdateUi`), 2026-12-14 | 101060 B | 77% |
 | Pedal-Overdrive d3c2255 (overdrive, EQ, level matching, remote control) | 106200 B | 81% |
 
-So an effect has roughly 28 KB of flash left for its own code and DaisySP.
+So an effect has roughly 27 KB of flash left for its own code and DaisySP.
 DaisySP modules are small (about 1 KB for five). Math calls such as `powf`
 cost a few KB the first time. Avoid `printf("%f")`, which newlib-nano can't
-do, and `strtof` (about 6 KB): `remote_commands.cpp` formats and parses
+do, `strtof` (about 6 KB) and `vsnprintf` (about 0.5 KB):
+`core/remote_commands.cpp` formats and parses
 numbers by hand. Watch the "FLASH" line that `make` prints.
 
 To repeat the analysis for a project:

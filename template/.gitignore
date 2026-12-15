@@ -1,0 +1,12 @@
+# Build output
+build/
+
+# Python venv for the bench tools (flowerbox/tools/setup.sh)
+.venv/
+
+# Python bytecode
+__pycache__/
+
+# IDE settings
+.idea/
+.vscode/

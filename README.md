@@ -1,13 +1,16 @@
 # flowerbox
 
-A starter for Daisy Seed3 Pedal dev kit projects. Clone it for each new
-effect ([NEW-PROJECT.md](NEW-PROJECT.md)) and you start with firmware that
-builds and flashes, a remote-control port that test scripts can drive, AD2
-bench tools, and the hardware knowledge to go with it ([docs/](docs/README.md)).
+The shared base of Daisy Seed3 Pedal dev kit projects. Each pedal is its
+own repository with flowerbox as its `flowerbox/` submodule
+([NEW-PROJECT.md](NEW-PROJECT.md)): it writes only its effect
+(`effect.cpp`) and gets firmware that builds and flashes, a remote-control
+port that test scripts can drive, AD2 bench tools, and the hardware
+knowledge to go with it ([docs/](docs/README.md)). A pedal moves to a newer
+flowerbox with `flowerbox/tools/update.sh`.
 
-As it stands, the firmware is a clean passthrough: the guitar on IN LEFT
-goes to both outputs, whether the effect is on or bypassed. The effect is a
-hook (`effect.cpp`) for a project to fill in.
+flowerbox's own build is the pedal template, a clean passthrough: the
+guitar on IN LEFT goes to both outputs, whether the effect is on or
+bypassed. It is what checks `core/` on hardware.
 
 ## Controls
 
@@ -18,7 +21,8 @@ hook (`effect.cpp`) for a project to fill in.
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | Seed3 user LED (on the module) | Remote-control traffic: lit while a command is handled (at least 50 ms) |
-| SW1, SW4, SW5, FSW1, FSW2, LED2, expression, MIDI | Free |
+| SW1, SW4, SW5, FSW1, FSW2 | Free; a pedal declares them as settings (`core/effect.h`) |
+| LED2, expression, MIDI | Free; LED2 through `effect::UpdateUi` |
 
 Connections: guitar into IN LEFT (J2). OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. Power the kit from a 9 V centre-negative supply on its
@@ -37,6 +41,7 @@ sets the knobs and SW3; the hardware is ignored until SW2 goes back.
 | `get` | One `state` line: mode, values in effect, physical readings |
 | `set <vr1…vr6> <0..1>` | Set a knob (remote mode only) |
 | `set fx on\|off` | Effect on / bypass (remote mode only) |
+| `set <setting> <value>` | A pedal's settings (none in the passthrough) |
 | `stream <0..100>` | `state` lines at that rate (Hz); 0 stops |
 | `help` | The command list |
 
@@ -62,17 +67,21 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
 
 | Path | What |
 |------|------|
-| `effect.h`, `effect.cpp` | The effect: knob names, `Init`, `SetParams`, `Process`. A project rewrites this |
-| `main.cpp` | Hardware, audio callback, SW2/SW3 handling, LEDs |
-| `pedal_state.h` | State shared by the audio callback and the remote commands |
-| `remote_commands.*` | The remote command set |
-| `remote_serial.*` | Non-blocking line-based USB CDC on J7 |
-| `version.cpp` | Build id for `id` |
+| `core/effect.h` | The interface a pedal implements: knob names, settings, `Init`, `SetParams`, `Process`, `UpdateUi` |
+| `core/main.cpp` | Hardware, audio callback, SW2/SW3 and settings handling, LED1 |
+| `core/pedal_state.h` | State shared by the audio callback and the remote commands |
+| `core/remote_commands.*` | The remote command set |
+| `core/remote_serial.*` | Non-blocking line-based USB CDC on J7 |
+| `core/version.cpp` | Build id for `id` |
+| `pedal.mk` | Build rules a pedal's `Makefile` includes |
+| `Makefile` | flowerbox's own build: `template/` as the "flowerbox" firmware |
+| `template/` | A new pedal's files: passthrough `effect.cpp`, `Makefile`, README, `CLAUDE.md` |
+| `CHANGES.md` | What a pedal must do after moving to a newer flowerbox |
 | `lib/` | libDaisy v9.0.0 and DaisySP 599511b (git submodules) |
 | `docs/` | Hardware and workflow knowledge, with sources |
-| `tools/setup.sh`, `tools/new-project.sh` | Setup; cloning a new project |
+| `tools/setup.sh`, `tools/new-project.sh`, `tools/update.sh` | Setup; a new pedal; moving a pedal to a newer flowerbox |
 | `tools/bench/` | `scope.py` (Analog Discovery 2), `pedal_remote.py` |
-| `bench/` | Captures and `MANIFEST.md` |
+| `bench/` | flowerbox's own captures and `MANIFEST.md` |
 
 ## To do
 

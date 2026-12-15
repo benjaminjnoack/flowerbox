@@ -113,7 +113,7 @@ From libDaisy's linker script for programs in internal flash
 
 | Region | Address | Size | Notes |
 |--------|---------|------|-------|
-| Internal flash | 0x08000000 | 128 KB | Where flowerbox runs. The flash is the hard limit: the passthrough already uses 76% ([libdaisy.md](libdaisy.md#footprint)) |
+| Internal flash | 0x08000000 | 128 KB | Where flowerbox runs. The flash is the hard limit: the passthrough already uses 77% ([libdaisy.md](libdaisy.md#footprint)) |
 | DTCM RAM | 0x20000000 | 128 KB | Fastest data RAM |
 | SRAM (AXI) | 0x24000000 | 512 KB | Default home of `.bss`/`.data`: delay lines and DaisySP buffers go here |
 | RAM_D2 | 0x30000000 | 288 KB | libDaisy's DMA buffers (audio) |

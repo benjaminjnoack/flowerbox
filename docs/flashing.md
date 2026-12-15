@@ -19,9 +19,11 @@ tools/setup.sh   # submodules, build libDaisy + DaisySP, bench-tool venv
 make
 ```
 
-`tools/setup.sh` runs `git submodule update --init --recursive`, then
-`make libs` (libDaisy, then DaisySP, whose Makefile also builds
-DaisySP-LGPL), then makes `.venv/` from `tools/bench/requirements.txt`. The
+`tools/setup.sh` (in a pedal: `flowerbox/tools/setup.sh`) runs
+`git submodule update --init --recursive` at the project's top (the pedal,
+or flowerbox itself), then `make libs` (libDaisy, then DaisySP, whose
+Makefile also builds DaisySP-LGPL, all inside flowerbox's `lib/`), then
+makes `.venv/` at the project's top from `tools/bench/requirements.txt`. The
 library build takes a few minutes. After that, `make` builds only the
 project: `build/<TARGET>.bin`, with a memory report. The FLASH line is the
 one to watch (128 KB).

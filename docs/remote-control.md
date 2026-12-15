@@ -12,7 +12,8 @@ was designed and proven on Pedal-Overdrive (2026-12-13).
 1. Flash, press RESET, connect J7 to the computer. It enumerates as
    `0483:5740` "Electrosmith" / "Daisy Seed External", at
    `/dev/serial/by-id/usb-Electrosmith_Daisy_Seed_External_*-if00`.
-2. `.venv/bin/python tools/bench/pedal_remote.py id`: check the build.
+2. `.venv/bin/python tools/bench/pedal_remote.py id` (in a pedal:
+   `flowerbox/tools/bench/pedal_remote.py`): check the build.
 3. **Flip SW2 towards the USB-C ports (remote).** The current knob and SW3
    settings are copied into the remote values, so nothing jumps. From then
    on only `set` changes them, and the knobs and SW3 are ignored.
@@ -26,16 +27,17 @@ then measure noise (see "USB noise test" below).
 
 Keep to this in every project, so that `pedal_remote.py` and `scope.py`
 work unchanged. One command per line, words separated by spaces.
-Implemented in `remote_commands.cpp`.
+Implemented in `core/remote_commands.cpp`.
 
 | Command | Reply | Notes |
 |---------|-------|-------|
 | `id` | `id <project> <git describe> built <date time>` | `<project>` is the Makefile's `TARGET`. `scope.py` puts it in the manifest's firmware column |
 | `mode` | `mode remote` / `mode local` | SW2 |
-| `get` | `state t=<ms> mode=… fx=on\|off <knob>=<value> … \| phys fx=… knobs=…` | Values in effect before the `\|`, as `name=value`, then the physical readings. `pedal_remote.py` parses the part before `\|` |
+| `get` | `state t=<ms> mode=… fx=on\|off <setting>=<value> … <knob>=<value> … \| phys fx=… <setting>=… knobs=…` | Values in effect before the `\|`, as `name=value`, then the physical readings. `pedal_remote.py` parses the part before `\|` |
 | `set <knob> <0..1>` | `ok <knob>=<value>` or `err …` | Remote mode only. Knob names come from `effect.cpp` (`vr1`…`vr6` in flowerbox), on the knob's own 0..1 scale. The reply comes after the audio callback has run twice with the new value, so a measurement that follows sees it |
 | `set fx on\|off` | `ok fx=on\|off` | Effect on / bypass. `scope.py response` uses it for its reference |
-| `set match on\|off` | `ok match=…` | **Not in flowerbox.** Add it to any effect with a level follower or compressor, as a test switch that bypasses the follower while measuring ([bench.md](bench.md#frequency-response)) |
+| `set <setting> <value>` | `ok <setting>=<value>` | The pedal's settings (below); none in flowerbox's passthrough |
+| `set match on\|off` | `ok match=…` | A setting, not in flowerbox. Add it to any effect with a level follower or compressor, as a remote-only test switch that bypasses the follower while measuring ([bench.md](bench.md#frequency-response)); `scope.py response` uses it if present |
 | `stream <0..100>` | `ok stream <hz>`, then `state` lines | 0 stops |
 | `help` | several `help …` lines | |
 
@@ -44,11 +46,18 @@ mode `set` replies `err local mode: flip SW2 to remote`. Values are printed
 with three decimals by hand, because newlib-nano's `printf` has no `%f`, and
 parsed by hand, because `strtof` adds about 6 KB of flash.
 
-To add a setting (a 3-position switch, a footswitch state, `match`): add a
-`_phys` / `_remote` / `_eff` triple to `PedalState`, read and select it in
-the audio callback like `fx`, and add it to `HandleSet`, `SendState` and
-the help text. Pedal-Overdrive did this for its SW1 mid-frequency switch
-(`set midf 750|1160|1800`) and for `match`.
+**Settings.** A pedal adds controls with a few named values (SW1, a
+tactile button or footswitch that steps through modes, a test switch such
+as `match`) as entries in `effect::kSettings` in its `effect.cpp`
+(`core/effect.h`), not in `core/`. Each becomes `set <name> <value>`, a
+`<name>=<value>` field in `state` (before the `|`, and after it for
+hardware ones), and a `help set <name> …` line. SW1 and the buttons are
+copied into remote mode like the knobs; `Source::kRemote` settings keep
+their initial value in local mode, so a test switch turns itself back on
+when SW2 goes to local. Pedal-Overdrive's SW1 mid-frequency switch
+(`set midf 750|1160|1800`) and its `match` are the example in
+`template/effect.cpp`. A `set` with a value that isn't one of the names replies
+`err <name> takes <v1>|<v2>|…`.
 
 ## Design rules
 

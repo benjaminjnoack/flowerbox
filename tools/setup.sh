@@ -1,12 +1,17 @@
 #!/bin/sh
-# One-time setup of a flowerbox checkout (or a project cloned from it):
-#   1. fetch the pinned libDaisy and DaisySP submodules (lib/),
-#   2. build both libraries,
-#   3. make the Python venv for the bench tools (tools/bench/).
+# One-time setup of a pedal project (flowerbox as its flowerbox/ submodule)
+# or of flowerbox itself:
+#   1. fetch the submodules: flowerbox (in a pedal), libDaisy and DaisySP,
+#   2. build both libraries (in flowerbox/lib/),
+#   3. make the Python venv for the bench tools: .venv/ at the project's top.
 # Needs arm-none-eabi-gcc, make, git and python3 (docs/flashing.md).
-# Safe to run again.
+# Safe to run again; tools/update.sh runs it after moving flowerbox.
 set -eu
-cd "$(dirname "$0")/.."
+fb=$(cd "$(dirname "$0")/.." && pwd)
+# The project: the pedal whose submodule this flowerbox is, else flowerbox.
+top=$(git -C "$fb" rev-parse --show-superproject-working-tree)
+[ -n "$top" ] || top=$fb
+cd "$top"
 
 echo "== submodules"
 git submodule update --init --recursive
@@ -14,10 +19,10 @@ git submodule update --init --recursive
 echo "== building libDaisy and DaisySP (a few minutes the first time)"
 make -s libs
 
-echo "== bench tools venv (.venv)"
+echo "== bench tools venv ($top/.venv)"
 if [ ! -x .venv/bin/python ]; then
     python3 -m venv .venv
 fi
-.venv/bin/pip install -q -r tools/bench/requirements.txt
+.venv/bin/pip install -q -r "$fb/tools/bench/requirements.txt"
 
 echo "== done: run 'make' to build, see docs/flashing.md to flash"

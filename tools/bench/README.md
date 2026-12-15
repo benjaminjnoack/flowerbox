@@ -16,8 +16,8 @@ is in [docs/remote-control.md](../../docs/remote-control.md).
 
 ## Setup
 
-Run from the project's top directory. `tools/setup.sh` makes the venv;
-by hand:
+Run from the project's top directory (in a pedal, the paths below start
+with `flowerbox/`). `tools/setup.sh` makes the venv; by hand:
 
 ```sh
 python3 -m venv .venv

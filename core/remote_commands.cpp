@@ -4,8 +4,11 @@
 //   mode                   "mode remote" or "mode local" (SW2)
 //   get                    one "state" line: mode, values in effect and
 //                          the physical controls
-//   set <knob> <0..1>      knob names from effect.cpp (vr1..vr6 here)
+//   set <knob> <0..1>      knob names from effect.cpp (vr1..vr6 in the
+//                          template)
 //   set fx on|off          SW3, effect on / bypass
+//   set <setting> <value>  the effect's settings (effect::kSettings), one
+//                          of the setting's value names
 //                          ("set" needs SW2 in the remote position)
 //   stream <hz>            send "state" lines at up to 100 Hz; 0 stops
 //   help
@@ -13,9 +16,9 @@
 // Replies start with "ok", "err", "state", "mode", "id" or "help". "set"
 // replies only after the audio callback has run with the new value. This is
 // the convention in docs/remote-control.md; tools/bench/pedal_remote.py and
-// scope.py depend on it. To add a setting (a 3-position switch, a test
-// switch such as "match"), add it to PedalState, HandleSet, SendState and
-// the help text.
+// scope.py depend on it. A pedal adds settings (a 3-position switch, a
+// test switch such as "match") in its effect.cpp, not here
+// (core/effect.h, effect::kSettings).
 #include "remote_commands.h"
 #include "effect.h"
 #include "pedal_state.h"
@@ -56,29 +59,55 @@ void Fmt3(char* dst, size_t n, float v)
     snprintf(dst, n, "%s%d.%03d", neg ? "-" : "", m / 1000, m % 1000);
 }
 
+// Builds a reply line from strings; text that doesn't fit is cut off.
+// (Strings only: vsnprintf would add about 0.5 KB of flash.)
+struct Line
+{
+    char   buf[384];
+    size_t n = 0;
+    Line() { buf[0] = '\0'; }
+    __attribute__((noinline)) Line& operator<<(const char* s)
+    {
+        while(*s && n < sizeof buf - 1)
+            buf[n++] = *s++;
+        buf[n] = '\0';
+        return *this;
+    }
+};
+
+const char* ChoiceName(int setting, int value)
+{
+    const effect::Setting& s = effect::kSettings[setting];
+    return value >= 0 && value < NumChoices(s) ? s.choices[value] : "?";
+}
+
 void SendState()
 {
-    char line[256];
+    Line l;
     char v[16];
-    int  n = snprintf(line,
-                     sizeof line,
-                     "state t=%lu mode=%s fx=%s",
-                     static_cast<unsigned long>(System::GetNow()),
-                     pedal.remote_mode ? "remote" : "local",
-                     pedal.fx_eff ? "on" : "off");
+    snprintf(v, sizeof v, "%lu", static_cast<unsigned long>(System::GetNow()));
+    l << "state t=" << v << " mode=" << (pedal.remote_mode ? "remote" : "local")
+      << " fx=" << (pedal.fx_eff ? "on" : "off");
+    for(int i = 0; i < pedal.num_settings; i++)
+        l << " " << effect::kSettings[i].name << "="
+          << ChoiceName(i, pedal.setting_eff[i]);
     for(int i = 0; i < effect::kNumKnobs; i++)
     {
         Fmt3(v, sizeof v, pedal.knob_eff[i]);
-        n += snprintf(line + n, sizeof line - n, " %s=%s", effect::kKnobNames[i], v);
+        l << " " << effect::kKnobNames[i] << "=" << v;
     }
-    n += snprintf(line + n, sizeof line - n, " | phys fx=%s knobs=",
-                  pedal.fx_phys ? "on" : "off");
+    l << " | phys fx=" << (pedal.fx_phys ? "on" : "off");
+    for(int i = 0; i < pedal.num_settings; i++)
+        if(effect::kSettings[i].source != effect::Source::kRemote)
+            l << " " << effect::kSettings[i].name << "="
+              << ChoiceName(i, pedal.setting_phys[i]);
+    l << " knobs=";
     for(int i = 0; i < effect::kNumKnobs; i++)
     {
         Fmt3(v, sizeof v, pedal.knob_phys[i]);
-        n += snprintf(line + n, sizeof line - n, "%s%s", i ? "," : "", v);
+        l << (i ? "," : "") << v;
     }
-    remote::SendLine(line);
+    remote::SendLine(l.buf);
 }
 
 // Waits until the audio callback has started and finished a run after the
@@ -122,6 +151,14 @@ int FindKnob(const char* name)
 {
     for(int i = 0; i < effect::kNumKnobs; i++)
         if(strcmp(name, effect::kKnobNames[i]) == 0)
+            return i;
+    return -1;
+}
+
+int FindSetting(const char* name)
+{
+    for(int i = 0; i < pedal.num_settings; i++)
+        if(strcmp(name, effect::kSettings[i].name) == 0)
             return i;
     return -1;
 }
@@ -173,19 +210,48 @@ void HandleSet(const char* name, const char* arg)
         remote::SendLine(v ? "ok fx=on" : "ok fx=off");
         return;
     }
+    const int setting = FindSetting(name);
+    if(setting >= 0)
+    {
+        const effect::Setting& s = effect::kSettings[setting];
+        const int              n = NumChoices(s);
+        for(int c = 0; c < n; c++)
+            if(strcmp(arg, s.choices[c]) == 0)
+            {
+                pedal.setting_remote[setting] = c;
+                WaitApplied();
+                snprintf(reply, sizeof reply, "ok %s=%s", s.name, s.choices[c]);
+                remote::SendLine(reply);
+                return;
+            }
+        Line l;
+        l << "err " << s.name << " takes ";
+        for(int c = 0; c < n; c++)
+            l << (c ? "|" : "") << s.choices[c];
+        remote::SendLine(l.buf);
+        return;
+    }
     remote::SendLine("err unknown name (try help)");
 }
 
 void SendHelp()
 {
-    char line[128];
-    int  n = snprintf(line, sizeof line, "help id | get | set <");
+    Line l;
+    l << "help id | get | set <";
     for(int i = 0; i < effect::kNumKnobs; i++)
-        n += snprintf(line + n, sizeof line - n, "%s%s", i ? "|" : "",
-                      effect::kKnobNames[i]);
-    snprintf(line + n, sizeof line - n, "> <0..1>");
-    remote::SendLine(line);
+        l << (i ? "|" : "") << effect::kKnobNames[i];
+    l << "> <0..1>";
+    remote::SendLine(l.buf);
     remote::SendLine("help set fx on|off | mode | stream <0..100 Hz>");
+    for(int i = 0; i < pedal.num_settings; i++)
+    {
+        const effect::Setting& s = effect::kSettings[i];
+        Line                   h;
+        h << "help set " << s.name << " ";
+        for(int c = 0; c < NumChoices(s); c++)
+            h << (c ? "|" : "") << s.choices[c];
+        remote::SendLine(h.buf);
+    }
     remote::SendLine("help (set needs SW2 on remote: lever towards the USB-C ports)");
 }
 

@@ -1,7 +1,7 @@
 # @NAME@
 
-A Daisy Seed3 Pedal dev kit effect, started from flowerbox @FLOWERBOX_REV@
-on @DATE@. What it does: (to be written).
+A Daisy Seed3 Pedal dev kit effect on flowerbox, started from flowerbox
+@FLOWERBOX_REV@ on @DATE@. What it does: (to be written).
 
 ## Controls
 
@@ -21,17 +21,23 @@ flashing only.
 
 Over USB serial on the kit's J7, SW2 on remote. Commands: `id`, `mode`,
 `get`, `set <knob> <0..1>`, `set fx on|off`, `stream <hz>`, `help`
-([docs/remote-control.md](docs/remote-control.md)).
+([flowerbox/docs/remote-control.md](flowerbox/docs/remote-control.md)).
+
+```sh
+.venv/bin/python flowerbox/tools/bench/pedal_remote.py get
+```
 
 ## Build and flash
 
 ```sh
-tools/setup.sh     # once
+git clone --recurse-submodules <this repository>   # or, in a clone:
+flowerbox/tools/setup.sh   # once: submodules, libDaisy + DaisySP, bench venv
 make
-make program-dfu   # after BOOT + RESET, on the Seed3's own USB-C; then RESET
+make program-dfu           # after BOOT + RESET, on the Seed3's own USB-C; then RESET
 ```
 
-See [docs/flashing.md](docs/flashing.md).
+See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
+newer flowerbox: `flowerbox/tools/update.sh`.
 
 ## Status
 

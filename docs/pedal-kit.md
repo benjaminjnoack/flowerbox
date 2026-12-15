@@ -118,7 +118,7 @@ v9.0.0).
   wait: Pedal-Overdrive 00ff34e copied them at once and got all knobs 0 and
   the effect off. Waiting 250 callbacks (about 0.25 s) fixed it (d2d645f,
   checked on hardware 2026-12-13). The exact settling time was not
-  measured. flowerbox's `main.cpp` waits 250 callbacks.
+  measured. flowerbox's `core/main.cpp` waits 250 callbacks.
 - **Seed3 user LED:** `hw.seed.SetLed()` drives PC7, lit when high (Seed3 DS
   p. 37; libDaisy `src/daisy_seed.cpp:5-6`). It is free for status;
   flowerbox lights it while a remote command is handled.

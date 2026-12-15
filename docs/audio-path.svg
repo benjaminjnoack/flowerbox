@@ -4,7 +4,7 @@
   Sources: libDaisy src/daisy_seed.cpp:252-328 (SAI1 config),
   src/per/sai.cpp:265-273, 527-541 (DMA, IRQs), src/hid/audio.cpp:20-23,
   176-179, 275+ (buffers, conversion), src/daisy_core.h:138-151
-  (s242f / f2s24), main.cpp. Open: TAC5242 straps (docs/errata.md E7).
+  (s242f / f2s24), core/main.cpp. Open: TAC5242 straps (docs/errata.md E7).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1540 715" width="1540" height="715"
      font-family="Helvetica, Arial, sans-serif">
@@ -102,7 +102,7 @@
 
   <!-- ===== CPU: user callback ===== -->
   <rect class="box cpu" x="930" y="235" width="275" height="170" rx="6"/>
-  <text class="b c" x="1067.5" y="258">AudioCallback · main.cpp</text>
+  <text class="b c" x="1067.5" y="258">AudioCallback · core/main.cpp</text>
   <text class="src c" x="1067.5" y="274">(in, out, size = 48)</text>
   <text class="t" x="945" y="296">1. hw.UpdateAllControls()</text>
   <text class="t" x="945" y="314">2. knobs + SW3 (or remote) → SetParams</text>
@@ -234,6 +234,6 @@
     <rect class="note"   x="760" y="0" width="14" height="14" rx="2"/><text class="n" x="780" y="11">Note</text>
   </g>
   <text class="src" x="20" y="668">Sources: libDaisy src/daisy_seed.cpp:252-328 (SAI1: 48 kHz, 24-bit, MCU master, block A TX on PE6, block B RX on PE3), src/per/sai.cpp:265-273 and 527-541 (circular DMA, half/full-complete IRQs),</text>
-  <text class="src" x="20" y="683">src/hid/audio.cpp:20-23, 176-179, 275+ (buffers, size, conversion), src/daisy_core.h:138-151 (s242f, f2s24); flowerbox main.cpp, docs/libdaisy.md, docs/seed3.md.</text>
+  <text class="src" x="20" y="683">src/hid/audio.cpp:20-23, 176-179, 275+ (buffers, size, conversion), src/daisy_core.h:138-151 (s242f, f2s24); flowerbox core/main.cpp, docs/libdaisy.md, docs/seed3.md.</text>
   <text class="src" x="20" y="698">Open: how the TAC5242 is strapped (word length, filters, high-pass corner) is not known; libDaisy sends it no settings (docs/errata.md E7).</text>
 </svg>

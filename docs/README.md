@@ -5,6 +5,11 @@ in the Seed3 Pedal dev kit. These are summaries with citations, not copies
 of the source documents. [sources.md](sources.md) lists every source with
 its revision, URL and hash.
 
+Paths here are relative to flowerbox's top. In a pedal project flowerbox is
+the `flowerbox/` submodule, so `tools/bench/scope.py` is
+`flowerbox/tools/bench/scope.py` there; `bench/`, `build/` and `.venv/` are
+the pedal's own.
+
 ## Where to look
 
 | Question | File |
@@ -64,8 +69,8 @@ the short names in [sources.md](sources.md):
 
 These docs are flowerbox's shared record. When a project learns something
 that applies to any pedal (a kit behaviour, a DaisySP quirk, a workflow),
-add it to the right file here, with its citation or dated observation, and
-bring the change back to flowerbox (see `CLAUDE.md`, "Sharing with
+add it to the right file here, with its citation or dated observation,
+from the pedal's `flowerbox/` submodule (see `CLAUDE.md`, "Changing
 flowerbox"). Mark observations with the date, the project and firmware
 commit, and whether the user saw it or it was measured. Measurement data
 stays in the project that took it; cite it by project and path.
