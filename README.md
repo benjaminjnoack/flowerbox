@@ -175,3 +175,20 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   [`bench/2026-12-14-1945-j3-fx-off-1khz-150mv-remote.csv`](bench/2026-12-14-1945-j3-fx-off-1khz-150mv-remote.csv)
   ([plot](bench/2026-12-14-1945-j3-fx-off-1khz-150mv-remote.png)),
   [manifest](bench/MANIFEST.md).
+- 2026-12-15 07:42: 0a649b7 (control reading moved from `AudioCallback`
+  into `ReadControls()`; 101076 bytes, 77%) flashed and reset by the user,
+  board in remote mode (user). Over J7: `id` reports `flowerbox 0a649b7`,
+  `mode remote`; `set vr1 0.25` shows in `get` while the physical knob
+  reads 0.499. 1 kHz 150 mV into J2, J3 with J7 connected, VR1 stepped
+  0 to 1 in 6 steps over J7 with fx on (the passthrough has no drive
+  knob, so VR1 stands in for one): every step +0.20 dB, THD 0.06-0.08%,
+  peaks +154/-154 mV, DC +5 mV, so no change across the sweep, as
+  expected. fx off over J7: +0.20 dB, THD 0.06%. Gain is 0.09 dB above
+  db65c03 on 2026-12-14 (+0.11 dB); that is the same
+  firmware path. The difference wasn't investigated and is probably the
+  setup. Local mode, physical knobs and SW2 switching not exercised this time.
+  [`bench/2026-12-15-0742-j3-param-vr1-readcontrols.csv`](bench/2026-12-15-0742-j3-param-vr1-readcontrols.csv)
+  ([plot](bench/2026-12-15-0742-j3-param-vr1-readcontrols.png)),
+  [`bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.csv`](bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.csv)
+  ([plot](bench/2026-12-15-0742-j3-fx-off-1khz-150mv-readcontrols.png)),
+  [manifest](bench/MANIFEST.md).
