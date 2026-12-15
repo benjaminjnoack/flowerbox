@@ -27,7 +27,9 @@ done
 case $name in
     ''|*[!A-Za-z0-9_-]*) echo "name must be letters, digits, '-' or '_'" >&2; exit 2 ;;
 esac
-src=$(cd "$(dirname "$0")/.." && pwd)
+# -P: the real path, so the default parent is next to flowerbox itself
+# even when flowerbox was reached through a symlink.
+src=$(cd "$(dirname "$0")/.." && pwd -P)
 parent=${parent:-$(dirname "$src")}
 dest=$parent/$name
 
