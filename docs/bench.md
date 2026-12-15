@@ -57,8 +57,12 @@ This is what "standard" means in a manifest's Setup column (the
 
 - BNC adapter: JP4 (W1) 0 Ω, JP2/JP3 (CH1/CH2) DC. Probes ×1.
 - W1 to **J2** (IN LEFT) and CH1 to **J3** (OUT LEFT) through two
-  ends of a cut-up guitar cable plugged into the jacks: probe tip on the
-  cable's inner wire (jack tip), grabber on its shield (sleeve). CH2
+  ends of a cut-up TRS guitar cable (a "TRS breakout") plugged into the
+  jacks: probe tip on the tip wire, grabber on the sleeve wire. On the
+  input end the ring wire is twisted in with the sleeve wire, left from
+  profiling a pedal that switches its power through the input ring; J2's
+  ring is not connected, so this makes no difference
+  ([pedal-kit.md](pedal-kit.md#audio-path)). CH2
   unused, or on the input cable with `--ch2-ref` for gain and phase
   against the real input.
 - Until the evening of 2026-12-14 the probes were clipped onto the
