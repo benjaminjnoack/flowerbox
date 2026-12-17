@@ -93,6 +93,16 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   HAL (USB, SPI, MIDI UART, I2C, QSPI linked whether used or not). Start
   from the breakdown and the options in
   [docs/libdaisy.md, "Footprint"](docs/libdaisy.md#footprint).
+- Investigate driving the Seed3's BOOT and RESET from the Analog
+  Discovery 2's digital I/O, so a script can enter DFU, flash with
+  `make program-dfu`, reset into the new program and measure it with
+  `tools/bench/scope.py`: the build-flash-measure loop closed with nobody
+  pressing buttons ([docs/flashing.md](docs/flashing.md)). To find out:
+  where BOOT and RESET can be reached on the Seed3 or the kit, what drives
+  them (active level, existing pull-ups and button circuits) and whether the
+  AD2's 3.3 V DIO can drive them safely (open-drain or a series resistor?),
+  and how a pin held by the AD2 affects normal boot. If it works, add the
+  sequence to `tools/bench/` and document it in `docs/bench.md`.
 
 ## Status
 
