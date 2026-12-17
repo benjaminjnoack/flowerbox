@@ -169,9 +169,11 @@ Q 0.7, three mid frequencies 0.63 octave apart overlapped heavily.
 
 ## Level
 
-How loud a guitar is relative to the codec's full scale hasn't been
-established beyond measurement: the codec's gain is set by undocumented
-straps. Effects that add gain (distortion, compression, resonant filters) are
+How loud a guitar is relative to the codec's full scale is known only from
+measurement, since the codec's gain is set by undocumented straps. The
+measured figure is that 150 mV peak at J2 reads about -26 dBFS
+([pedal-kit.md](pedal-kit.md#audio-path)), which leaves about 26 dB of
+headroom above normal playing. Effects that add gain (distortion, compression, resonant filters) are
 easiest to tame with level matching (`Balance`) and a trim knob. The bench
 standard is 150 mV peak for normal playing and 0.5-0.7 V for a hard attack
 ([bench.md](bench.md)).

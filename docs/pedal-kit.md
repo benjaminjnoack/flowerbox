@@ -95,6 +95,17 @@ All from Pedal schematic p. 4 unless stated.
 - **The codec** (TAC5242) is configured by pin straps on the Seed3, which no
   published document shows ([seed3.md](seed3.md#audio)). So the guitar's
   level relative to digital full scale is known only from measurement.
+- **Measured full scale: 0 dBFS in the firmware is about 2.94 V peak at
+  J2.** A 1 kHz tone at 150 mV peak, the bench standard for normal
+  playing, reads -25.9 dBFS (peak) at `in[0]`. That's 0.5 V at -15.4 dBFS
+  and 0.7 V at -12.5 dBFS. The figure comes from a compressor's static curve
+  on oshibana bee3392 (`bench/2026-12-16-2034-j3-param-sustain-ratio*`,
+  `bench/2026-12-16-2035-j3-static-*`, 2026-12-16), consistent to 0.1 dB
+  across three ratios. It fits the analog path: 2.94 V × 0.59 (the input
+  divider) = 1.73 V at the Seed3 pin, against its ±1.8 V input range.
+  Since bypass is unity end to end, the output's full scale at J3 is about
+  the same, which fits 1 Vrms × 2.2 (the output stage) = 3.1 V peak. Not
+  checked: whether the input clips before 0 dBFS.
 
 ## Controls in firmware
 

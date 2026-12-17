@@ -141,6 +141,12 @@ This is what "standard" means in a manifest's Setup column (the
   even (H2, H4) than odd harmonics means asymmetric clipping.
 - The tone is snapped to an FFT bin (1 kHz becomes 1000.98 Hz at the default
   100 kHz / 8192 samples), with a Blackman-Harris window.
+- **Below about 200 Hz, pass `--fs 10000`.** At the default 12.2 Hz bins,
+  the window's main lobe swamps the harmonics of a low tone. An 82 Hz
+  tone (snapped to 85.45 Hz) read 14% THD in bypass and 50% through an
+  effect. At `--fs 10000` (1.2 Hz bins) the same signals read 0.07%
+  (oshibana `bench/2026-12-16-2037-j3-schpf-*-82hz-150mv-fs10k`,
+  2026-12-16). Gain and amplitude are right either way.
 - Noise bands quoted in these docs (20-200 Hz, 25-35 kHz…) come from
   brick-wall FFT band filters on the saved CSVs. Different methods give
   different absolute figures, so compare only within one table.
