@@ -120,7 +120,7 @@ This is what "standard" means in a manifest's Setup column (the
   signal; and what the capture shows, with the user's or our reading of it,
   saying which. Mark anything not recorded at the time as such.
 - Commit the capture and its manifest row together, and link the capture
-  from the README "Status" entry it supports.
+  from the `STATUS.md` entry it supports.
 - Prefer `scope.py` to screenshots: it saves the data and writes the
   manifest row itself, with the firmware revision the pedal reports over
   J7 when the remote port is connected.

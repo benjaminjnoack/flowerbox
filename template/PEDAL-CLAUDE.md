@@ -12,8 +12,8 @@ flowerbox's notes apply here; read them first:
   knob names, the settings, `Init`, `SetParams`, `Process` and `UpdateUi`,
   against `flowerbox/core/effect.h`. The `Makefile` sets `TARGET` and
   flags and includes `flowerbox/pedal.mk`.
-- `README.md` (with its "Controls" and "Status"), `bench/` and `notes/` are
-  this pedal's own record.
+- `README.md` (with its "Controls"), `STATUS.md` (the dated log of what was
+  tried on hardware), `bench/` and `notes/` are this pedal's own record.
 - Never change files under `flowerbox/` as part of pedal work. A change
   that every pedal needs goes into flowerbox as flowerbox's notes describe
   ("From inside a pedal").

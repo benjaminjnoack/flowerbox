@@ -44,7 +44,7 @@ Before changing anything, flash the untouched pedal
 - the guitar sounds the same with SW3 on and off; LED1 follows SW3.
 
 This proves the toolchain, the flashing and the kit before any DSP is in
-the way. Start the README "Status" log with the result.
+the way. Start the status log, `STATUS.md`, with the result.
 
 ## 4. Write the effect
 
@@ -75,7 +75,7 @@ Everything happens in `effect.cpp`, against `flowerbox/core/effect.h`.
   flowerbox (`CLAUDE.md`, "Changing flowerbox") instead of working around
   it.
 - Build, commit, flash, and have the user play it. Record what they say in
-  Status and the commit message.
+  `STATUS.md` and the commit message.
 
 ## 5. Measure
 
@@ -90,7 +90,7 @@ S=flowerbox/tools/bench
 .venv/bin/python $S/scope.py response --param <knob> --values 0:1:6 --label j3-response-<knob>
 ```
 
-Commit the captures with their manifest rows and link them from Status.
+Commit the captures with their manifest rows and link them from `STATUS.md`.
 
 ## 6. Bring general findings back, take updates in
 

@@ -171,7 +171,7 @@ codec and the block size.
   (`System::GetTick()`, `src/sys/system.cpp:576-579`) and gives only a
   smoothed ratio.
 - **Baseline, flowerbox's passthrough** (e22778a, 2026-12-15 16:50,
-  README Status): about 2260 cycles per block, 0.47% of the block; the
+  `STATUS.md`): about 2260 cycles per block, 0.47% of the block; the
   effect's share (`SetParams` + `Process`) 983; maximum about 2400-3000
   (the highest right after boot). USB traffic on J7 (100 Hz streaming,
   back-to-back commands) raised the maximum by at most 60 cycles. So

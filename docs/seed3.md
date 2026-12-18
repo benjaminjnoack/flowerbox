@@ -131,7 +131,7 @@ From libDaisy's linker script for programs in internal flash
   this kit:** verb-garden (a425d05, 2026-12-15) keeps DaisySP's `ReverbSc`
   (396 KB) in SDRAM; its output was clean, and with no input its noise at
   J3 was 0.4 mV RMS against 0.3 mV in bypass, so nothing left over in the
-  uncleared SDRAM came out (verb-garden README Status, 17:30-17:31).
+  uncleared SDRAM came out (verb-garden `STATUS.md`, 17:30-17:31).
 - **QSPI flash:** IS25LP064A, 8 MB, memory-mapped at 0x90000000 (libDaisy
   `src/daisy_seed.cpp:240-251`). The factory self-test lives there.
 - **Bigger programs:** the Daisy Bootloader runs programs from SRAM (up to

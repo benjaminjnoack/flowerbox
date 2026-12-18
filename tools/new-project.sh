@@ -5,7 +5,8 @@
 #
 # Creates <parent>/<Name> (default: next to flowerbox) as a new git
 # repository with the files of template/ (Makefile with TARGET = <Name>,
-# effect.cpp, README, CLAUDE.md, .gitignore, an empty bench/MANIFEST.md)
+# effect.cpp, README, STATUS.md, CLAUDE.md, .gitignore, an empty
+# bench/MANIFEST.md)
 # and this flowerbox, at its current commit, as the submodule flowerbox/.
 # The submodule's URL is flowerbox's origin, so the pedal clones anywhere;
 # that commit must be pushed before anyone else can clone the pedal.
@@ -49,7 +50,7 @@ cd "$dest"
 git init -q -b main
 cp -R "$src/template/." .
 mv PEDAL-CLAUDE.md CLAUDE.md
-for f in Makefile README.md; do
+for f in Makefile README.md STATUS.md; do
     sed -i -e "s/@NAME@/$name/g" -e "s/@FLOWERBOX_REV@/$rev/g" \
         -e "s/@DATE@/$(date +%Y-%m-%d)/g" "$f"
 done
@@ -65,8 +66,8 @@ git add -A
 git commit -q -m "Start $name on flowerbox $rev
 
 Made with flowerbox's tools/new-project.sh: template/ (passthrough
-effect.cpp, Makefile with TARGET = $name, README, CLAUDE.md, empty
-bench/MANIFEST.md) and flowerbox $rev as the submodule flowerbox/."
+effect.cpp, Makefile with TARGET = $name, README, STATUS.md, CLAUDE.md,
+empty bench/MANIFEST.md) and flowerbox $rev as the submodule flowerbox/."
 
 if [ $setup = yes ]; then
     flowerbox/tools/setup.sh

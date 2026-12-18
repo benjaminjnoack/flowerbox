@@ -41,4 +41,4 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 
 ## Status
 
-- @DATE@: started from flowerbox @FLOWERBOX_REV@ (passthrough).
+What was tried on hardware and what happened, dated: [STATUS.md](STATUS.md).
