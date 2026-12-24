@@ -127,6 +127,20 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
      passes audio from J2 to J3, which is not known. Also try flowerbox's
      passthrough, which loads the processor about 0.5% against
      verb-garden's 43%.
+- Investigate building a flowerbox program to run either as now (directly
+  from the 128 KB internal flash) or with the Daisy Bootloader installed
+  (from SRAM, up to 480 KB, or QSPI, almost 8 MB), chosen at build time.
+  libDaisy already has the switch: `APP_TYPE` = `BOOT_NONE` (today),
+  `BOOT_SRAM` or `BOOT_QSPI`, each with its own linker script and flash
+  address, so the same source should need two builds, not one binary
+  ([docs/flashing.md](docs/flashing.md#the-daisy-bootloader-not-used)).
+  To find out: whether `core/` and the pedals build and run unchanged each
+  way; how to choose the mode in `pedal.mk` without mixing object files
+  from both in `build/`; which bootloader variant to install, and whether
+  DFU over J7 then replaces BOOT+RESET on the Seed3's own USB-C; what the
+  bootloader's startup wait, and running from QSPI, cost. Do the FX loop
+  test with the factory program first: flashing a program through the
+  bootloader overwrites it in QSPI.
 
 ## Status
 
