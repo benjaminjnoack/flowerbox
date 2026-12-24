@@ -104,6 +104,29 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
   AD2's 3.3 V DIO can drive them safely (open-drain or a series resistor?),
   and how a pin held by the AD2 affects normal boot. If it works, add the
   sequence to `tools/bench/` and document it in `docs/bench.md`.
+- Find the cause of the tone in an amp's FX loop. Observed by the user on
+  2026-12-15 (evening) with verb-garden: a constant high-pitched tone,
+  about 1 kHz by ear, the same with the effect on or bypassed. The kit ran
+  from an isolated pedal supply with no USB connected. No tone with the kit
+  alone in front of the amp, nor with a BOSS pedal in the same loop. No
+  other firmware was tried and nothing was measured.
+  1. **Identify the root cause.** Unproven hypothesis: the processor's
+     bursts of work, one per 48-sample block (1 kHz), reach the audio
+     through the ground loop formed by the send and return cables. Tests:
+     lift the sleeve of one loop cable (never the amp's mains earth);
+     change the block size and listen for the pitch to follow (96 samples:
+     500 Hz, 24: 2 kHz); measure the tone's frequency and level.
+  2. **See whether our program causes it**, by running the program the
+     board shipped with in the same loop. It should still be in QSPI flash,
+     but needs a Daisy Bootloader back in internal flash to start
+     (`make program-boot`, not tried yet:
+     [docs/flashing.md](docs/flashing.md#the-daisy-bootloader-not-used)).
+     Don't flash anything during the bootloader's grace period: that
+     overwrites QSPI, and there is no backup. Hearing the tone there would
+     clear our program. Not hearing it only counts if the factory program
+     passes audio from J2 to J3, which is not known. Also try flowerbox's
+     passthrough, which loads the processor about 0.5% against
+     verb-garden's 43%.
 
 ## Status
 
