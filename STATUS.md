@@ -169,3 +169,16 @@ commit, what was tried and what happened, with links to the captures in
   is refused with `err` and the program keeps running: the check left open
   above. Internal flash and SRAM measured the same. The board no longer has
   the Daisy Bootloader; `make program-boot` puts it back.
+- 2026-12-25 14:08-14:10: **build-flash-measure loop closed, no buttons.**
+  Daisy Bootloader v6.4 extdfu-2000ms reinstalled over ROM DFU (user entered
+  DFU, then RESET); daisy-driver's SRAM build, still in QSPI, started by
+  itself. Then three rounds from a script, 24 s in all: build, `bootloader`,
+  `make program-dfu`, wait for J7, `id`, capture. Two temporary builds of the
+  passthrough scaled its output by 0.5 and 0.25 and read -5.83 and -11.86 dB
+  (expected -5.82 and -11.84, from bypass's +0.20 dB; not saved). The third
+  put on 75b9bd1, the first default (SRAM) build: +0.20 dB, THD 0.08%, `cpu`
+  mean 2197, max 2579. Flash and restart took 4.1-4.3 s each. Left on the
+  board: the bootloader with 75b9bd1.
+  [`bench/2026-12-25-1410-j3-fx-on-1khz-150mv-default-sram.csv`](bench/2026-12-25-1410-j3-fx-on-1khz-150mv-default-sram.csv)
+  ([plot](bench/2026-12-25-1410-j3-fx-on-1khz-150mv-default-sram.png)),
+  [manifest](bench/MANIFEST.md).
