@@ -135,8 +135,8 @@ From libDaisy's linker script for programs in internal flash
 - **QSPI flash:** IS25LP064A, 8 MB, memory-mapped at 0x90000000 (libDaisy
   `src/daisy_seed.cpp:240-251`). The factory self-test lives there.
 - **Bigger programs:** the Daisy Bootloader runs programs from SRAM (up to
-  480 KB) or QSPI (almost 8 MB) (Daisy docs: bootloader). flowerbox doesn't
-  use it ([flashing.md](flashing.md#the-daisy-bootloader-not-used)).
+  480 KB) or QSPI (almost 8 MB) (Daisy docs: bootloader). flowerbox can
+  build for either ([flashing.md](flashing.md#the-daisy-bootloader)).
 - `DSY_SDRAM_DATA` contents are not copied at startup either
   (`src/dev/sdram.h:7-11`).
 
@@ -172,7 +172,9 @@ From libDaisy's linker script for programs in internal flash
 - **From firmware:** `System::ResetToBootloader()` can enter the ST
   bootloader (it drives PG3 high, then resets; this relies on a BOOT0
   circuit that no Seed3 document shows) or the Daisy Bootloader
-  (`src/sys/system.cpp:301-353`). Not tried on this kit.
+  (`src/sys/system.cpp:301-353`). The Daisy Bootloader route works on this
+  kit (flowerbox's `bootloader` command, 2026-12-25); the ST one is not
+  tried.
 
 ## Debug header
 

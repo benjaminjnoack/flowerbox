@@ -128,12 +128,37 @@ commit, what was tried and what happened, with links to the captures in
   played an extremely loud tone (user). On the bench, with no input, J3
   carries a steady **440 Hz sine at 1.51 V peak** (1.07 V rms), about half
   of full scale and 20 dB above normal playing level (150 mV peak). A
-  1.7 kHz, 150 mV tone into J2 does not reach J3 (below 0.1 mV; the J2
-  connection itself was not checked separately). So this program generates
+  1.7 kHz, 150 mV tone into J2 does not reach J3 (below 0.1 mV; the same
+  leads passed flowerbox's 1 kHz at 09:21). So this program generates
   its own test tone and can't be used for the FX-loop comparison. **NEVER
   put it in an FX loop again:** "police siren loud" (user).
   [`bench/2026-12-25-0916-j3-factory-demo-no-input.csv`](bench/2026-12-25-0916-j3-factory-demo-no-input.csv)
   ([plot](bench/2026-12-25-0916-j3-factory-demo-no-input.png)),
   [`bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.csv`](bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.csv)
   ([plot](bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.png)),
+  [manifest](bench/MANIFEST.md).
+- 2026-12-25 09:21-09:24: **flowerbox runs under the Daisy Bootloader**, from
+  SRAM and from QSPI. 01bd3fe built with `APP_TYPE=BOOT_SRAM` (101840 bytes,
+  21% of 480 KB; 66 KB of DTCM) flashed over J7 after RESET, then BOOT during
+  the pulsing (user). This overwrote the factory program. The first try found
+  the board in the ROM's DFU instead and flashed nothing. J7 came back by
+  itself: `id` reports `app=sram`, and `get`, `set`, `cpu`, `help` and a bad
+  knob value behave as before. **Reflashing without buttons works:**
+  `bootloader`, `make program-dfu`, new program answering on J7, SRAM to QSPI
+  and back, about 5 s for the second. 1 kHz 150 mV into J2, J3 with J7
+  connected, fx on and off: +0.21 dB, THD 0.07-0.08% from both, the same as
+  e22778a from internal flash. `cpu`: SRAM 2192-2250 cycles average, 2549
+  longest; QSPI 2489-2532 average, 7710 longest. The QSPI build's `id` says
+  `-dirty` only because the captures weren't committed yet. Controls (SRAM
+  build): SW2 switches local/remote, and LED1 follows SW3, also after power
+  was removed and restored (user). The J7 log shows two restarts, at about
+  09:23:16 and 09:23:40, the same build starting by itself both times; it
+  shows SW3 working before and after the first, and no SW3 movement after the
+  second. Not tried on hardware: the `bootloader` command's refusal in a
+  `BOOT_NONE` build. Left on the board: the Daisy Bootloader with 01bd3fe as
+  `BOOT_SRAM`.
+  [SRAM, fx on](bench/2026-12-25-0921-j3-fx-on-1khz-150mv-boot-sram.png),
+  [SRAM, fx off](bench/2026-12-25-0921-j3-fx-off-1khz-150mv-boot-sram.png),
+  [QSPI, fx on](bench/2026-12-25-0921-j3-fx-on-1khz-150mv-boot-qspi.png),
+  [QSPI, fx off](bench/2026-12-25-0921-j3-fx-off-1khz-150mv-boot-qspi.png),
   [manifest](bench/MANIFEST.md).

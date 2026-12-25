@@ -66,6 +66,10 @@ make program-dfu   # after BOOT + RESET, on the Seed3's own USB-C
 The closing `Error 74` is normal. Afterwards press RESET to bring J7 back,
 and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
 
+To run from SRAM or QSPI instead of the 128 KB internal flash, and reflash
+over J7 without buttons, use the Daisy Bootloader:
+[docs/flashing.md](docs/flashing.md#the-daisy-bootloader).
+
 ## Layout
 
 | Path | What |
@@ -121,20 +125,11 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
      43%. **NEVER use the factory program for this:** it plays its own
      440 Hz tone at 1.51 V peak, dangerously loud through a power amp
      ([docs/pedal-kit.md](docs/pedal-kit.md#as-shipped-user-observations-2026-12-12)).
-- Investigate building a flowerbox program to run either as now (directly
-  from the 128 KB internal flash) or with the Daisy Bootloader installed
-  (from SRAM, up to 480 KB, or QSPI, almost 8 MB), chosen at build time.
-  libDaisy already has the switch: `APP_TYPE` = `BOOT_NONE` (today),
-  `BOOT_SRAM` or `BOOT_QSPI`, each with its own linker script and flash
-  address, so the same source should need two builds, not one binary
-  ([docs/flashing.md](docs/flashing.md#the-daisy-bootloader-not-used)).
-  To find out: whether `core/` and the pedals build and run unchanged each
-  way; how to choose the mode in `pedal.mk` without mixing object files
-  from both in `build/`; which bootloader variant to install, and whether
-  DFU over J7 then replaces BOOT+RESET on the Seed3's own USB-C; what the
-  bootloader's startup wait, and running from QSPI, cost. Do the FX loop
-  test with the factory program first: flashing a program through the
-  bootloader overwrites it in QSPI.
+- Move the pedals that need more than 128 KB to the Daisy Bootloader
+  (`APP_TYPE`, [docs/flashing.md](docs/flashing.md#the-daisy-bootloader)). daisy-driver
+  builds as `BOOT_SRAM` but hasn't run that way. verb-garden's buffers are too
+  big for `BOOT_SRAM`'s 128 KB of variable space: put more in SDRAM, or
+  measure it with `BOOT_QSPI`.
 
 ## Status
 

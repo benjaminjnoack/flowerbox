@@ -54,6 +54,9 @@ flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
 - `tools/setup.sh` once (submodules, libraries, bench venv), then `make`.
   Flash with `make program-dfu` after BOOT+RESET on the **Seed3's own
   USB-C**, then press RESET for J7: `docs/flashing.md`.
+  With the Daisy Bootloader installed, use `make APP_TYPE=BOOT_SRAM` and
+  flash over J7 after `pedal_remote.py bootloader`, no buttons needed. A
+  board with a `BOOT_NONE` program has no Daisy Bootloader.
 - Watch the FLASH line `make` prints: the limit is 128 KB and the passthrough
   already uses 77% (`docs/libdaisy.md`, "Footprint").
 - `lib/libDaisy` and `lib/DaisySP` are pinned submodules. Don't edit them or

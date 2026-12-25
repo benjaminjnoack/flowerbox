@@ -31,7 +31,7 @@ Implemented in `core/remote_commands.cpp`.
 
 | Command | Reply | Notes |
 |---------|-------|-------|
-| `id` | `id <project> <git describe> built <date time>` | `<project>` is the Makefile's `TARGET`. `scope.py` puts it in the manifest's firmware column |
+| `id` | `id <project> <git describe> built <date time> app=flash\|sram\|qspi` | `<project>` is the Makefile's `TARGET`; `app` is where the program runs (`APP_TYPE`, [flashing.md](flashing.md#the-daisy-bootloader)). `scope.py` puts it in the manifest's firmware column |
 | `mode` | `mode remote` / `mode local` | SW2 |
 | `get` | `state t=<ms> mode=… fx=on\|off <setting>=<value> … <knob>=<value> … \| phys fx=… <setting>=… knobs=…` | Values in effect before the `\|`, as `name=value`, then the physical readings. `pedal_remote.py` parses the part before `\|` |
 | `set <knob> <0..1>` | `ok <knob>=<value>` or `err …` | Remote mode only. Knob names come from `effect.cpp` (`vr1`…`vr6` in flowerbox), on the knob's own 0..1 scale. The reply comes after the audio callback has run twice with the new value, so a measurement that follows sees it |
@@ -41,6 +41,7 @@ Implemented in `core/remote_commands.cpp`.
 | `stream <0..100>` | `ok stream <hz>`, then `state` lines | 0 stops |
 | `cpu` | `cpu block=<n> avg=<n> max=<n> fx=<n> period=<n> load=<%>% peak=<%>%` | The audio callback's time in CPU cycles: the last block, the mean over the last 1024 blocks (about 1 s), the longest since start or `cpu reset`, the effect's mean share (`SetParams` + `Process`), and the cycles from one callback to the next. `load` and `peak` are `avg` and `max` as a percentage of `period`. `scope.py` adds this line to each manifest row ([libdaisy.md](libdaisy.md#runtime-notes)) |
 | `cpu reset` | `ok cpu reset` | Restarts `max`; the reply comes after the callback has cleared it |
+| `bootloader` | `ok bootloader`, then J7 drops | Resets into the Daisy Bootloader, which then waits for a DFU flash over J7. Only in `BOOT_SRAM` and `BOOT_QSPI` builds; otherwise `err` |
 | `help` | several `help …` lines | |
 
 Replies start with `ok`, `err`, `state`, `mode`, `id`, `cpu` or `help`. In local
@@ -79,7 +80,8 @@ when SW2 goes to local. Pedal-Overdrive's SW1 mid-frequency switch
   audio callbacks (up to 50 ms).
 - **Traffic on the Seed3 user LED.** It lights when a command arrives and
   goes off once the reply is sent, staying on at least 50 ms so a quick
-  exchange is visible. The kit's own LEDs stay free for the effect.
+  exchange is visible. A script that polls `get` makes it flicker constantly,
+  which looks like the bootloader's pulsing; use `stream` instead. The kit's own LEDs stay free for the effect.
 - **SW2's sense** matches SW3's: away from the USB-C ports = local (SW3: on);
   in libDaisy terms `sw2.Pressed()` = local. Soft takeover (a remote value
   wins until the pot moves) was tried first and replaced by the toggle,

@@ -30,7 +30,7 @@ one to watch (128 KB).
 
 `make clean` removes the project's `build/`. It does not touch the libraries.
 
-## Flash over ROM DFU (the only method so far)
+## Flash over ROM DFU (internal flash, the default)
 
 The STM32's built-in ROM bootloader writes `build/<TARGET>.bin` to internal
 flash at 0x08000000. Tested on the Seed3 in the Pedal kit from 2026-12-12
@@ -55,7 +55,7 @@ onwards, many times.
 6. **Unplug the Seed3's USB-C** before playing or measuring: a cable there
    adds hum at the output.
 7. Check what's running: `.venv/bin/python tools/bench/pedal_remote.py id`
-   prints `id <TARGET> <git describe> built <date time>`. A `-dirty` suffix
+   prints `id <TARGET> <git describe> built <date time> app=flash`. A `-dirty` suffix
    means the build had uncommitted changes.
 
 Each flash replaces the previous program. The first ROM DFU flash on a kit
@@ -64,28 +64,61 @@ also replaces the **Daisy Bootloader** that came in internal flash (below).
 The Daisy Web Programmer (<https://flash.daisy.audio/>) is an alternative to
 `dfu-util`. Not tried.
 
-## The Daisy Bootloader (not used)
+## The Daisy Bootloader
 
-Kits ship with Daisy's own bootloader in internal flash and a factory
-self-test program in QSPI flash ([pedal-kit.md](pedal-kit.md#as-shipped-user-observations-2026-12-12)).
-With it, programs can live in SRAM (`APP_TYPE = BOOT_SRAM`, up to 480 KB) or
-QSPI (`BOOT_QSPI`, almost 8 MB) instead of the 128 KB internal flash. It
-waits 2.5 s at power-up for DFU (pressing BOOT extends that) before it
-starts the program (Daisy docs: bootloader; libDaisy `core/Makefile:220-241`).
+An alternative to internal flash for programs that outgrow 128 KB, and it
+lets a script reflash over J7 with nobody pressing buttons. Daisy's own
+bootloader sits in internal flash, the program in QSPI flash at 0x90040000.
+Works with flowerbox since 2026-12-25 (`STATUS.md`).
 
-flowerbox builds for internal flash (`APP_TYPE` unset = `BOOT_NONE`). To go
-the bootloader route when an effect outgrows 128 KB:
+`APP_TYPE` chooses where a program runs. Set it in a pedal's `Makefile`
+before the `include`, or per build (`make APP_TYPE=BOOT_SRAM`). Give every
+`make` the same value, `program-dfu` included.
 
-- `make program-boot` writes Daisy's bootloader binary back to internal
-  flash over ROM DFU (`core/Makefile:351-352`; default
-  `core/dsy_bootloader_v6_4-intdfu-2000ms.bin`).
-- Set `APP_TYPE`, rebuild, and flash with `make program-dfu` during the
-  bootloader's grace period. "intdfu" variants take DFU on the Seed3's own
-  USB-C; "extdfu" variants take it on D29/D30, which is the kit's J7. The
-  as-shipped bootloader answered on J7, so it is presumably an extdfu
-  variant (not confirmed).
-- None of this has been tried with flowerbox. Record what happens in
-  [pedal-kit.md](pedal-kit.md) when someone does.
+| `APP_TYPE` | Runs from | Program size | Variables (`.data`, `.bss`) | Output |
+|------------|-----------|--------------|-----------------------------|--------|
+| `BOOT_NONE` (default) | internal flash | 128 KB | SRAM, 512 KB | `build/` |
+| `BOOT_SRAM` | SRAM, copied from QSPI at start | 480 KB | **DTCM, 128 KB, shared with the stack** | `build/sram/` |
+| `BOOT_QSPI` | QSPI directly | 7936 KB | SRAM, 512 KB | `build/qspi/` |
+
+(libDaisy `core/STM32H750IB_flash.lds`, `_sram.lds`, `_qspi.lds`.) Prefer
+`BOOT_SRAM`: it is as fast as internal flash, while QSPI costs some CPU
+([libdaisy.md](libdaisy.md#runtime-notes)). If a program's buffers don't fit
+in DTCM, move them to SDRAM or use `BOOT_QSPI`.
+
+### Install it once
+
+1. Take any SD card out of the kit: at every start the bootloader copies
+   the first valid `.bin` it finds there into QSPI, over your program (Daisy
+   docs: bootloader).
+2. Enter the ROM's DFU (BOOT held during RESET, Seed3's own USB-C, as above).
+3. `make program-boot`, with the usual closing `Error 74`. flowerbox installs
+   `dsy_bootloader_v6_4-extdfu-2000ms.bin`: "extdfu" takes DFU on D29/D30,
+   the kit's **J7**. libDaisy's default "intdfu" takes it on the Seed3's own
+   USB-C.
+4. Press RESET. The Seed3's USER LED pulses for 2 s (this build's grace
+   period; the Daisy docs say 2.5 s), then the program in QSPI starts.
+
+### Flash a program over J7
+
+1. Get into the bootloader:
+   - **From a running flowerbox `BOOT_SRAM` or `BOOT_QSPI` program:**
+     `pedal_remote.py bootloader`. No buttons.
+   - **By hand:** press and *release* RESET, then tap BOOT while the USER LED
+     pulses. It blinks quickly, then pulses until something is flashed.
+     Holding BOOT *during* RESET enters the ROM's DFU instead.
+2. Check with `dfu-util -l`. Both bootloaders are `0483:df11`: the Daisy
+   Bootloader lists `@Flash /0x90000000/...`, the ROM `@Internal Flash
+   /0x08000000/...`.
+3. `make APP_TYPE=BOOT_SRAM program-dfu` (about 2 s). It may or may not end
+   with `Error 74`; "File downloaded successfully" is what counts.
+4. The program starts by itself and J7 comes back without RESET. `id` ends
+   with `app=sram` or `app=qspi`.
+
+To go back to internal flash, enter the ROM's DFU and `make program-dfu`
+with no `APP_TYPE`. That replaces the bootloader; the program in QSPI stays
+but can't start. DFU upload from the Daisy Bootloader does not read QSPI
+([errata.md](errata.md) E20).
 
 ## Debug probe
 

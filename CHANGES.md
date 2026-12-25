@@ -5,6 +5,13 @@ one), what changed, and what a pedal does about it. `tools/update.sh`
 prints entries that arrive with an update. Changes that need nothing from
 a pedal aren't listed: see `git log`.
 
+- 2026-12-25: **Pedals can run under the Daisy Bootloader (optional).**
+  Nothing to do to stay as you are: `APP_TYPE` defaults to `BOOT_NONE`. To
+  use it, add `APP_TYPE = BOOT_SRAM` to the pedal's `Makefile` before the
+  `include` and follow `docs/flashing.md` "The Daisy Bootloader". Two things
+  changed for everyone: the `id` reply ends with `app=flash|sram|qspi`, and
+  `make program-boot` installs the bootloader variant that uses J7.
+
 - 2026-12-18: **The status log moved out of the README into `STATUS.md`.**
   flowerbox's notes now say hardware results go in `STATUS.md` at the
   pedal's top, and new pedals get one from `template/`. A pedal made before

@@ -170,8 +170,9 @@ J7 connected to a Linux laptop.
 - **DFU upload does not read the QSPI flash back** (the same 4096-byte block
   repeats), so the factory program can't be backed up that way.
 - **Flashing over ROM DFU replaces the Daisy Bootloader** in internal flash
-  ([flashing.md](flashing.md)). The factory program should still be in QSPI,
-  but nothing will start it until a Daisy Bootloader is reinstalled.
+  ([flashing.md](flashing.md)). The factory program stayed in QSPI and
+  ran again once a Daisy Bootloader was reinstalled (2026-12-25). It was then
+  overwritten by flowerbox, with no backup, so this kit no longer has it.
 
 ## On the bench
 

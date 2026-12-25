@@ -134,9 +134,10 @@ arm-none-eabi-nm --size-sort -S -C build/<target>.elf | tail -30
 In order of effort:
 
 1. **Run from SRAM or QSPI through the Daisy Bootloader** (`APP_TYPE =
-   BOOT_SRAM` or `BOOT_QSPI`; [flashing.md](flashing.md#the-daisy-bootloader-not-used)).
-   This changes the flashing workflow, and nothing in flowerbox has been
-   tried that way.
+   BOOT_SRAM` or `BOOT_QSPI`; [flashing.md](flashing.md#the-daisy-bootloader)).
+   Tried with the passthrough on 2026-12-25: works both ways. It changes the
+   flashing workflow, and `BOOT_SRAM` leaves 128 KB for variables and stack
+   (the passthrough uses 66 KB).
 2. **Drop the Pedal class:** use `DaisySeed` plus only the libDaisy controls
    needed (`AnalogControl`, `Switch`, `Switch3`, `Led`, `RgbLed`). That
    removes the 36 KB MIDI queue and the UART.
@@ -178,6 +179,19 @@ codec and the block size.
   nearly all of the 480,000 cycles per block are a pedal's. The time
   between callbacks read 479,729-479,915 cycles, about 0.03% under the
   nominal 480,000; why (clock tree or codec rate) is not known.
+- **Running under the Daisy Bootloader** (passthrough, 01bd3fe, 2026-12-25,
+  `STATUS.md`). Audio measures the same in all three.
+
+  | `APP_TYPE` | Average cycles per block | Longest seen |
+  |------------|--------------------------|--------------|
+  | `BOOT_NONE` (e22778a) | 2258-2267 | 2985 |
+  | `BOOT_SRAM` | 2192-2250 | 2549 |
+  | `BOOT_QSPI` | 2489-2532 | 7710 |
+
+  So SRAM costs nothing and QSPI about 12% on average, with much longer
+  worst cases, presumably cache misses. The effect's own share was the same
+  (982-983), but the passthrough's fits in the cache; a big effect may
+  suffer more from QSPI.
 - `System::GetNow()` is milliseconds since start; `System::Delay(ms)` busy
   waits.
 - **Stale comments in libDaisy:** `DaisySeed::Init`'s comment says it starts
