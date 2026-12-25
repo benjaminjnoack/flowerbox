@@ -33,8 +33,12 @@ Over USB serial on the kit's J7, SW2 on remote. Commands: `id`, `mode`,
 git clone --recurse-submodules <this repository>   # or, in a clone:
 flowerbox/tools/setup.sh   # once: submodules, libDaisy + DaisySP, bench venv
 make
-make program-dfu           # after BOOT + RESET, on the Seed3's own USB-C; then RESET
+make program-dfu           # over J7, in the Daisy Bootloader (below)
 ```
+
+The pedal runs from SRAM under the Daisy Bootloader. To enter it, run
+`.venv/bin/python flowerbox/tools/bench/pedal_remote.py bootloader`, or press
+and release RESET and tap BOOT while the Seed3's USER LED pulses.
 
 See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
 newer flowerbox: `flowerbox/tools/update.sh`.

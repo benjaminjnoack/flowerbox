@@ -30,14 +30,17 @@ LIBDAISY_DIR ?= $(FLOWERBOX_DIR)/lib/libDaisy
 DAISYSP_DIR  ?= $(FLOWERBOX_DIR)/lib/DaisySP
 
 # Where the program runs, chosen in the pedal's Makefile (before the include)
-# or per build, `make APP_TYPE=BOOT_SRAM` (docs/flashing.md):
-#   BOOT_NONE  internal flash, flashed over the ROM's DFU (the default)
+# or per build, `make APP_TYPE=BOOT_NONE` (docs/flashing.md):
 #   BOOT_SRAM  stored in QSPI flash, run from SRAM by the Daisy Bootloader
+#              (the default: keeps the bootloader, reflashes over J7 without
+#              buttons)
+#   BOOT_NONE  internal flash, flashed over the ROM's DFU; replaces the
+#              bootloader
 #   BOOT_QSPI  stored in and run from QSPI flash, under the Daisy Bootloader
 # Each has its own output directory, because objects built for one can't be
 # linked into another. libDaisy's Makefile sets BUILD_DIR unconditionally,
 # hence the override.
-APP_TYPE ?= BOOT_NONE
+APP_TYPE ?= BOOT_SRAM
 APP_NAME_BOOT_NONE = flash
 APP_NAME_BOOT_SRAM = sram
 APP_NAME_BOOT_QSPI = qspi

@@ -52,13 +52,15 @@ flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
 ## Build, flash, measure
 
 - `tools/setup.sh` once (submodules, libraries, bench venv), then `make`.
-  Flash with `make program-dfu` after BOOT+RESET on the **Seed3's own
-  USB-C**, then press RESET for J7: `docs/flashing.md`.
-  With the Daisy Bootloader installed, use `make APP_TYPE=BOOT_SRAM` and
-  flash over J7 after `pedal_remote.py bootloader`, no buttons needed. A
-  board with a `BOOT_NONE` program has no Daisy Bootloader.
-- Watch the FLASH line `make` prints: the limit is 128 KB and the passthrough
-  already uses 77% (`docs/libdaisy.md`, "Footprint").
+  The default build runs from SRAM under the Daisy Bootloader. Flash it over
+  J7 with no buttons: `pedal_remote.py bootloader`, wait 2 s, `make
+  program-dfu` (`docs/flashing.md`).
+- `make APP_TYPE=BOOT_NONE` builds for internal flash: BOOT+RESET on the
+  **Seed3's own USB-C**, `program-dfu` with the same `APP_TYPE`, then RESET for
+  J7. That **replaces the Daisy Bootloader**, so do it only when asked.
+- Watch the memory report `make` prints: SRAM (program, 480 KB) and DTCMRAM
+  (variables and stack, 128 KB), or FLASH (128 KB) for `BOOT_NONE`, where the
+  passthrough already uses 78% (`docs/libdaisy.md`, "Footprint").
 - `lib/libDaisy` and `lib/DaisySP` are pinned submodules. Don't edit them or
   build anything else inside them. Moving to a new commit is a deliberate
   flowerbox change: do it in its own commit, re-check every `path:line`

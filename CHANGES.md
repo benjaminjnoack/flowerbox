@@ -5,12 +5,18 @@ one), what changed, and what a pedal does about it. `tools/update.sh`
 prints entries that arrive with an update. Changes that need nothing from
 a pedal aren't listed: see `git log`.
 
-- 2026-12-25: **Pedals can run under the Daisy Bootloader (optional).**
-  Nothing to do to stay as you are: `APP_TYPE` defaults to `BOOT_NONE`. To
-  use it, add `APP_TYPE = BOOT_SRAM` to the pedal's `Makefile` before the
-  `include` and follow `docs/flashing.md` "The Daisy Bootloader". Two things
-  changed for everyone: the `id` reply ends with `app=flash|sram|qspi`, and
-  `make program-boot` installs the bootloader variant that uses J7.
+- 2026-12-25: **The default build now runs from SRAM under the Daisy
+  Bootloader** (`APP_TYPE` defaults to `BOOT_SRAM`; it was internal flash).
+  Before updating, check that the pedal's variables fit in 128 KB together
+  with the stack. If the link fails with "region `DTCMRAM' overflowed", or
+  the pedal should stay in internal flash, add `APP_TYPE = BOOT_NONE` to its
+  `Makefile` above the `include` (it can go in before the update).
+  **verb-garden needs this.** Otherwise install the bootloader once if the
+  board has lost it (`make program-boot`), then flash over J7
+  (`docs/flashing.md`). The program is now `build/sram/<TARGET>.bin`; an old
+  `build/<TARGET>.bin` is stale. The `id` reply ends with
+  `app=flash|sram|qspi`, and `make program-boot` installs the bootloader
+  variant that uses J7.
 
 - 2026-12-18: **The status log moved out of the README into `STATUS.md`.**
   flowerbox's notes now say hardware results go in `STATUS.md` at the

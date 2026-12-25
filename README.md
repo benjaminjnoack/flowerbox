@@ -60,15 +60,16 @@ Details and the convention every project keeps to:
 ```sh
 tools/setup.sh     # once: submodules, libDaisy + DaisySP, bench venv
 make
-make program-dfu   # after BOOT + RESET, on the Seed3's own USB-C
+.venv/bin/python tools/bench/pedal_remote.py bootloader && sleep 2
+make program-dfu   # over J7
 ```
 
-The closing `Error 74` is normal. Afterwards press RESET to bring J7 back,
-and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
-
-To run from SRAM or QSPI instead of the 128 KB internal flash, and reflash
-over J7 without buttons, use the Daisy Bootloader:
-[docs/flashing.md](docs/flashing.md#the-daisy-bootloader).
+No buttons are needed while a flowerbox SRAM build is running. The program
+runs from SRAM under the Daisy Bootloader, which has to be installed once
+(kits ship with one). Otherwise, press and release RESET, then tap BOOT while
+the Seed3's USER LED pulses. `make APP_TYPE=BOOT_NONE` builds for internal
+flash instead, which replaces the bootloader. Full steps:
+[docs/flashing.md](docs/flashing.md).
 
 ## Layout
 
@@ -98,16 +99,16 @@ over J7 without buttons, use the Daisy Bootloader:
   HAL (USB, SPI, MIDI UART, I2C, QSPI linked whether used or not). Start
   from the breakdown and the options in
   [docs/libdaisy.md, "Footprint"](docs/libdaisy.md#footprint).
-- Investigate driving the Seed3's BOOT and RESET from the Analog
-  Discovery 2's digital I/O, so a script can enter DFU, flash with
-  `make program-dfu`, reset into the new program and measure it with
-  `tools/bench/scope.py`: the build-flash-measure loop closed with nobody
-  pressing buttons ([docs/flashing.md](docs/flashing.md)). To find out:
-  where BOOT and RESET can be reached on the Seed3 or the kit, what drives
-  them (active level, existing pull-ups and button circuits) and whether the
-  AD2's 3.3 V DIO can drive them safely (open-drain or a series resistor?),
-  and how a pin held by the AD2 affects normal boot. If it works, add the
-  sequence to `tools/bench/` and document it in `docs/bench.md`.
+- Try entering the ROM's DFU from software, for internal-flash builds:
+  libDaisy's `System::ResetToBootloader(STM)` drives PG3 high and resets,
+  which relies on a BOOT0 circuit no Seed3 document shows
+  ([docs/seed3.md](docs/seed3.md#buttons-leds-and-boot)). It would also need
+  the Seed3's own USB-C connected. SRAM builds already close the
+  build-flash-measure loop without buttons (`bootloader` over J7), so this
+  only matters for checking internal-flash builds and installing the
+  bootloader. Driving BOOT and RESET from the AD2's digital I/O stays a
+  fallback, worth it only to recover from a crashed program unattended: it
+  needs wiring into undocumented button circuits.
 - Find the cause of the tone in an amp's FX loop. Observed by the user on
   2026-12-15 (evening) with verb-garden: a constant high-pitched tone,
   about 1 kHz by ear, the same with the effect on or bypassed. The kit ran

@@ -25,12 +25,17 @@ or flowerbox itself), then `make libs` (libDaisy, then DaisySP, whose
 Makefile also builds DaisySP-LGPL, all inside flowerbox's `lib/`), then
 makes `.venv/` at the project's top from `tools/bench/requirements.txt`. The
 library build takes a few minutes. After that, `make` builds only the
-project: `build/<TARGET>.bin`, with a memory report. The FLASH line is the
-one to watch (128 KB).
+project: `build/sram/<TARGET>.bin`, with a memory report. Watch the SRAM line
+(the program, 480 KB) and the DTCMRAM line (variables and stack, 128 KB).
 
-`make clean` removes the project's `build/`. It does not touch the libraries.
+`make clean` removes that build's output directory (with
+`APP_TYPE=BOOT_NONE`, all of `build/`). It does not touch the libraries.
 
-## Flash over ROM DFU (internal flash, the default)
+## Flash over ROM DFU (internal flash)
+
+The default is an SRAM build under the Daisy Bootloader (below). Use this for
+a program in internal flash, or to install the bootloader. **It replaces the
+Daisy Bootloader.**
 
 The STM32's built-in ROM bootloader writes `build/<TARGET>.bin` to internal
 flash at 0x08000000. Tested on the Seed3 in the Pedal kit from 2026-12-12
@@ -41,7 +46,8 @@ onwards, many times.
 2. **Hold BOOT, press and release RESET, release BOOT.** The running program
    stops and the port enumerates as `0483:df11` "STMicroelectronics" / "DFU
    in FS Mode" (`lsusb`; `dfu-util -l`).
-3. `make program-dfu`. This runs
+3. `make APP_TYPE=BOOT_NONE && make APP_TYPE=BOOT_NONE program-dfu`. The
+   second runs
    `dfu-util -a 0 -s 0x08000000:leave -D build/<TARGET>.bin -d ,0483:df11`
    (libDaisy `core/Makefile:348-349`).
 4. It ends with `dfu-util: Error during download get_status` and
@@ -66,25 +72,27 @@ The Daisy Web Programmer (<https://flash.daisy.audio/>) is an alternative to
 
 ## The Daisy Bootloader
 
-An alternative to internal flash for programs that outgrow 128 KB, and it
-lets a script reflash over J7 with nobody pressing buttons. Daisy's own
+flowerbox's default since 2026-12-25. It gives programs more than internal
+flash's 128 KB, lets a script reflash over J7 with nobody pressing buttons,
+and leaves the bootloader the kit came with in place. Daisy's own
 bootloader sits in internal flash, the program in QSPI flash at 0x90040000.
 Works with flowerbox since 2026-12-25 (`STATUS.md`).
 
 `APP_TYPE` chooses where a program runs. Set it in a pedal's `Makefile`
-before the `include`, or per build (`make APP_TYPE=BOOT_SRAM`). Give every
+before the `include`, or per build (`make APP_TYPE=BOOT_NONE`). Give every
 `make` the same value, `program-dfu` included.
 
 | `APP_TYPE` | Runs from | Program size | Variables (`.data`, `.bss`) | Output |
 |------------|-----------|--------------|-----------------------------|--------|
-| `BOOT_NONE` (default) | internal flash | 128 KB | SRAM, 512 KB | `build/` |
-| `BOOT_SRAM` | SRAM, copied from QSPI at start | 480 KB | **DTCM, 128 KB, shared with the stack** | `build/sram/` |
+| `BOOT_NONE` | internal flash | 128 KB | SRAM, 512 KB | `build/` |
+| `BOOT_SRAM` (default) | SRAM, copied from QSPI at start | 480 KB | **DTCM, 128 KB, shared with the stack** | `build/sram/` |
 | `BOOT_QSPI` | QSPI directly | 7936 KB | SRAM, 512 KB | `build/qspi/` |
 
 (libDaisy `core/STM32H750IB_flash.lds`, `_sram.lds`, `_qspi.lds`.) Prefer
 `BOOT_SRAM`: it is as fast as internal flash, while QSPI costs some CPU
 ([libdaisy.md](libdaisy.md#runtime-notes)). If a program's buffers don't fit
-in DTCM, move them to SDRAM or use `BOOT_QSPI`.
+in DTCM, move them to SDRAM, or set `BOOT_NONE` or `BOOT_QSPI` in the
+pedal's `Makefile`. The bootloader adds about 2 s before the program starts.
 
 ### Install it once
 
@@ -103,20 +111,21 @@ in DTCM, move them to SDRAM or use `BOOT_QSPI`.
 
 1. Get into the bootloader:
    - **From a running flowerbox `BOOT_SRAM` or `BOOT_QSPI` program:**
-     `pedal_remote.py bootloader`. No buttons.
+     `pedal_remote.py bootloader`. No buttons. In a script, wait
+     about 2 s for J7 to come back. A crashed program needs the buttons.
    - **By hand:** press and *release* RESET, then tap BOOT while the USER LED
      pulses. It blinks quickly, then pulses until something is flashed.
      Holding BOOT *during* RESET enters the ROM's DFU instead.
 2. Check with `dfu-util -l`. Both bootloaders are `0483:df11`: the Daisy
    Bootloader lists `@Flash /0x90000000/...`, the ROM `@Internal Flash
    /0x08000000/...`.
-3. `make APP_TYPE=BOOT_SRAM program-dfu` (about 2 s). It may or may not end
+3. `make program-dfu` (about 2 s; add `APP_TYPE=BOOT_QSPI` for a QSPI build). It may or may not end
    with `Error 74`; "File downloaded successfully" is what counts.
 4. The program starts by itself and J7 comes back without RESET. `id` ends
    with `app=sram` or `app=qspi`.
 
-To go back to internal flash, enter the ROM's DFU and `make program-dfu`
-with no `APP_TYPE`. That replaces the bootloader; the program in QSPI stays
+To go back to internal flash, enter the ROM's DFU and flash with
+`APP_TYPE=BOOT_NONE`. That replaces the bootloader; the program in QSPI stays
 but can't start. DFU upload from the Daisy Bootloader does not read QSPI
 ([errata.md](errata.md) E20).
 

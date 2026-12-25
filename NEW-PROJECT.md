@@ -69,7 +69,8 @@ Everything happens in `effect.cpp`, against `flowerbox/core/effect.h`.
   ([docs/daisysp.md](docs/daisysp.md), Balance) and then a `match` test
   setting ([docs/remote-control.md](docs/remote-control.md)).
 - Big buffers (reverb, long delay, looper) go in SDRAM
-  ([docs/seed3.md](docs/seed3.md#memory)). Watch the flash budget
+  ([docs/seed3.md](docs/seed3.md#memory)). Watch the memory budget:
+  a default build has 128 KB for variables and stack
   ([docs/libdaisy.md](docs/libdaisy.md#footprint)).
 - If the effect needs something `core/effect.h` can't express, extend
   flowerbox (`CLAUDE.md`, "Changing flowerbox") instead of working around

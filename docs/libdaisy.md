@@ -87,7 +87,9 @@ the receive callback (`src/usbd/usbd_cdc_if.c:415-422`), and on
 
 ## Footprint
 
-The program runs from the 128 KB internal flash, and libDaisy is most of
+The default build runs from SRAM, with 480 KB for the program and 128 KB for
+variables and stack ([flashing.md](flashing.md#the-daisy-bootloader)). In a
+`BOOT_NONE` build the program runs from the 128 KB internal flash, and libDaisy is most of
 it. Measured on Pedal-Overdrive aeb46bc (87996-byte binary, 2026-12-12,
 before it had USB), with `arm-none-eabi-size`, `arm-none-eabi-nm` and the
 linker map (`build/<target>.map`):
@@ -134,7 +136,7 @@ arm-none-eabi-nm --size-sort -S -C build/<target>.elf | tail -30
 In order of effort:
 
 1. **Run from SRAM or QSPI through the Daisy Bootloader** (`APP_TYPE =
-   BOOT_SRAM` or `BOOT_QSPI`; [flashing.md](flashing.md#the-daisy-bootloader)).
+   BOOT_SRAM`, now the default, or `BOOT_QSPI`; [flashing.md](flashing.md#the-daisy-bootloader)).
    Tried with the passthrough on 2026-12-25: works both ways. It changes the
    flashing workflow, and `BOOT_SRAM` leaves 128 KB for variables and stack
    (the passthrough uses 66 KB).

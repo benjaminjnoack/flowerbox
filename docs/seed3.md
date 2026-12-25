@@ -113,7 +113,7 @@ From libDaisy's linker script for programs in internal flash
 
 | Region | Address | Size | Notes |
 |--------|---------|------|-------|
-| Internal flash | 0x08000000 | 128 KB | Where flowerbox runs. The flash is the hard limit: the passthrough already uses 77% ([libdaisy.md](libdaisy.md#footprint)) |
+| Internal flash | 0x08000000 | 128 KB | The Daisy Bootloader, or a program built with `APP_TYPE=BOOT_NONE`: there the passthrough already uses 78% ([libdaisy.md](libdaisy.md#footprint)) |
 | DTCM RAM | 0x20000000 | 128 KB | Fastest data RAM |
 | SRAM (AXI) | 0x24000000 | 512 KB | Default home of `.bss`/`.data`: delay lines and DaisySP buffers go here |
 | RAM_D2 | 0x30000000 | 288 KB | libDaisy's DMA buffers (audio) |
@@ -135,8 +135,8 @@ From libDaisy's linker script for programs in internal flash
 - **QSPI flash:** IS25LP064A, 8 MB, memory-mapped at 0x90000000 (libDaisy
   `src/daisy_seed.cpp:240-251`). The factory self-test lives there.
 - **Bigger programs:** the Daisy Bootloader runs programs from SRAM (up to
-  480 KB) or QSPI (almost 8 MB) (Daisy docs: bootloader). flowerbox can
-  build for either ([flashing.md](flashing.md#the-daisy-bootloader)).
+  480 KB) or QSPI (almost 8 MB) (Daisy docs: bootloader). flowerbox
+  runs from SRAM by default and can use either ([flashing.md](flashing.md#the-daisy-bootloader)).
 - `DSY_SDRAM_DATA` contents are not copied at startup either
   (`src/dev/sdram.h:7-11`).
 

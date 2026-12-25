@@ -1,5 +1,5 @@
 # @NAME@: a pedal on flowerbox (the flowerbox/ submodule).
-# TARGET names build/<TARGET>.bin and is what the "id" remote command
+# TARGET names build/sram/<TARGET>.bin and is what the "id" remote command
 # reports.
 TARGET = @NAME@
 
@@ -12,5 +12,10 @@ TARGET = @NAME@
 # differ from flowerbox core's (main, remote_commands, remote_serial,
 # version).
 # CPP_SOURCES += dsp.cpp
+
+# Where the program runs: BOOT_SRAM (default), BOOT_QSPI, or BOOT_NONE for
+# internal flash, which replaces the Daisy Bootloader
+# (flowerbox/docs/flashing.md).
+# APP_TYPE = BOOT_NONE
 
 include flowerbox/pedal.mk
