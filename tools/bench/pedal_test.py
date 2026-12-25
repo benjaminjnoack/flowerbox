@@ -271,7 +271,7 @@ def write_results(path):
             rows = [c for c in CHECKS if c["test"] == test]
             for c in rows:
                 w.writerow([short(test), "passed" if c["ok"] else "failed", c["quantity"],
-                            f"{c['value']:.5g}", c["lo"], c["hi"]])
+                            f"{c['value']:.5g}", f"{c['lo']:g}", f"{c['hi']:g}"])
             if not rows or (outcome == "failed" and all(c["ok"] for c in rows)):
                 w.writerow([short(test), outcome, "", "", "", ""])
 

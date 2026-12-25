@@ -24,6 +24,8 @@ echo "== bench tools venv ($top/.venv)"
 if [ ! -x .venv/bin/python ]; then
     python3 -m venv .venv
 fi
-.venv/bin/pip install -q -r "$fb/tools/bench/requirements.txt"
+# Not .venv/bin/pip: that script names the directory the venv was made in,
+# so it breaks when the project is moved.
+.venv/bin/python -m pip install -q -r "$fb/tools/bench/requirements.txt"
 
 echo "== done: run 'make' to build, see docs/flashing.md to flash"
