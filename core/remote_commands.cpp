@@ -14,6 +14,8 @@
 //   stream <hz>            send "state" lines at up to 100 Hz; 0 stops
 //   cpu                    one "cpu" line: audio callback time in cycles
 //   cpu reset              restart the "max" of "cpu"
+//   bootloader             reset into the Daisy Bootloader and stay there
+//                          for DFU (only if it started this program)
 //   help
 //
 // Replies start with "ok", "err", "state", "mode", "id", "cpu" or "help". "set"
@@ -260,6 +262,22 @@ void HandleSet(const char* name, const char* arg)
     remote::SendLine("err unknown name (try help)");
 }
 
+// "bootloader": resets into the Daisy Bootloader with no timeout, so the
+// next DFU flash needs no button. libDaisy only allows it from a program the
+// bootloader started (src/sys/system.cpp:317-323), which BOOT_APP marks at
+// build time (core/Makefile:234, 241).
+void EnterBootloader()
+{
+#ifdef BOOT_APP
+    remote::SendLine("ok bootloader");
+    System::Delay(50); // let the reply reach the host before USB drops
+    System::ResetToBootloader(System::DAISY_INFINITE_TIMEOUT);
+#else
+    remote::SendLine("err bootloader: this build runs from internal flash "
+                     "(use BOOT+RESET)");
+#endif
+}
+
 void SendHelp()
 {
     Line l;
@@ -269,6 +287,7 @@ void SendHelp()
     l << "> <0..1>";
     remote::SendLine(l.buf);
     remote::SendLine("help set fx on|off | mode | stream <0..100 Hz> | cpu [reset]");
+    remote::SendLine("help bootloader");
     for(int i = 0; i < pedal.num_settings; i++)
     {
         const effect::Setting& s = effect::kSettings[i];
@@ -347,6 +366,8 @@ void HandleCommand(char* line)
                  kGitRev, kBuildTime, kAppName);
         remote::SendLine(reply);
     }
+    else if(strcmp(cmd, "bootloader") == 0)
+        EnterBootloader();
     else if(strcmp(cmd, "help") == 0)
         SendHelp();
     else

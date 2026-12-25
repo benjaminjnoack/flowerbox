@@ -16,6 +16,8 @@ docs/remote-control.md:
   cpu                     audio callback time: "cpu block=... avg=... max=...
                           fx=... period=... load=...% peak=...%" (cycles)
   cpu reset               restart the max
+  bootloader              reset into the Daisy Bootloader for DFU over J7
+                          (firmware built with APP_TYPE=BOOT_SRAM or BOOT_QSPI)
   help                    the firmware's own command list (several lines)
 
 Replies start with ok, err, state, mode, id or cpu (help: help). "set" works only with SW2
