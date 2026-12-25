@@ -126,11 +126,13 @@ flash instead, which replaces the bootloader. Full steps:
      43%. **NEVER use the factory program for this:** it plays its own
      440 Hz tone at 1.51 V peak, dangerously loud through a power amp
      ([docs/pedal-kit.md](docs/pedal-kit.md#as-shipped-user-observations-2026-12-12)).
-- Move the pedals that need more than 128 KB to the Daisy Bootloader
-  (`APP_TYPE`, [docs/flashing.md](docs/flashing.md#the-daisy-bootloader)). daisy-driver
-  runs as `BOOT_SRAM` (2026-12-25, its `STATUS.md`). verb-garden's buffers are too
-  big for `BOOT_SRAM`'s 128 KB of variable space: put more in SDRAM, or
-  measure it with `BOOT_QSPI`.
+- Move verb-garden to the default SRAM build
+  ([docs/flashing.md](docs/flashing.md#the-daisy-bootloader)). Its buffers
+  don't fit in the 128 KB an SRAM build has for variables: put more of them
+  in SDRAM, or measure it with `BOOT_QSPI`. Until then it needs
+  `APP_TYPE = BOOT_NONE` in its `Makefile` before it updates flowerbox.
+  daisy-driver and oshibana run from SRAM and measure the same as from
+  internal flash (2026-12-25, their `STATUS.md`).
 
 ## Status
 
