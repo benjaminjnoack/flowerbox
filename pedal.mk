@@ -102,3 +102,20 @@ flash: all
 		--bin $(BUILD_DIR)/$(TARGET).bin -- \
 		$(MAKE) --no-print-directory program-dfu APP_TYPE=$(APP_TYPE)
 endif
+
+RUN_TESTS = PYTHONPATH=$(BENCH_TOOLS) $(PYTHON) -m pytest -p pedal_test \
+	-p no:cacheprovider --import-mode=importlib --rootdir=. -q --tb=short \
+	--target $(TARGET) $(if $(RECORD),--record) $(PYTEST_ARGS) \
+	$(BENCH_TOOLS)/shared_tests $(wildcard tests)
+
+.PHONY: check-pytest
+check-pytest:
+	@$(PYTHON) -c "import pytest" 2>/dev/null || { \
+		echo "pytest is missing: run $(FLOWERBOX_DIR)/tools/setup.sh" >&2; exit 1; }
+
+ifneq ($(APP_TYPE),BOOT_NONE)
+test: check-pytest flash
+	@$(RUN_TESTS) --flashed
+endif
+test-only: check-pytest
+	@$(RUN_TESTS) $(if $(ANY),--any-firmware)
