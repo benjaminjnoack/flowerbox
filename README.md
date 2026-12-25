@@ -83,7 +83,7 @@ flash instead, which replaces the bootloader. Full steps:
 | `core/version.cpp` | Build id for `id` |
 | `pedal.mk` | Build rules a pedal's `Makefile` includes |
 | `Makefile` | flowerbox's own build: `template/` as the "flowerbox" firmware |
-| `template/` | A new pedal's files: passthrough `effect.cpp`, `Makefile`, README, `STATUS.md`, `CLAUDE.md` |
+| `template/` | A new pedal's files: passthrough `effect.cpp`, `Makefile`, README, `STATUS.md`, `CLAUDE.md`, `LICENSE` |
 | `CHANGES.md` | What a pedal must do after moving to a newer flowerbox |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `lib/` | libDaisy v9.0.0 and DaisySP 599511b (git submodules) |
@@ -130,3 +130,9 @@ flash instead, which replaces the bootloader. Full steps:
 ## Status
 
 What was tried on hardware and what happened, dated: [STATUS.md](STATUS.md).
+
+## License
+
+MIT: [LICENSE](LICENSE). The libraries in `lib/` keep their own licenses:
+libDaisy and DaisySP are MIT, DaisySP's LGPL part (`DaisySP-LGPL`) is
+LGPL-2.1, and libDaisy includes ST and Arm code under their own terms.

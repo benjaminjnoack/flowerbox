@@ -23,7 +23,7 @@ The script:
 
 - makes `../<Name>` a new git repository with the files of `template/`: a
   `Makefile` (`TARGET = <Name>`, includes `flowerbox/pedal.mk`), the
-  passthrough `effect.cpp`, a README, a `CLAUDE.md` that imports
+  passthrough `effect.cpp`, a README, a `LICENSE` (MIT), a `CLAUDE.md` that imports
   flowerbox's, `.gitignore` and an empty `bench/MANIFEST.md`;
 - adds this flowerbox, at its current commit, as the submodule
   `flowerbox/` (URL: flowerbox's origin), and commits;

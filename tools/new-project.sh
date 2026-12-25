@@ -5,7 +5,7 @@
 #
 # Creates <parent>/<Name> (default: next to flowerbox) as a new git
 # repository with the files of template/ (Makefile with TARGET = <Name>,
-# effect.cpp, README, STATUS.md, CLAUDE.md, .gitignore, an empty
+# effect.cpp, README, STATUS.md, CLAUDE.md, LICENSE, .gitignore, an empty
 # bench/MANIFEST.md)
 # and this flowerbox, at its current commit, as the submodule flowerbox/.
 # The submodule's URL is flowerbox's origin, so the pedal clones anywhere;
@@ -67,7 +67,7 @@ git commit -q -m "Start $name on flowerbox $rev
 
 Made with flowerbox's tools/new-project.sh: template/ (passthrough
 effect.cpp, Makefile with TARGET = $name, README, STATUS.md, CLAUDE.md,
-empty bench/MANIFEST.md) and flowerbox $rev as the submodule flowerbox/."
+LICENSE, empty bench/MANIFEST.md) and flowerbox $rev as the submodule flowerbox/."
 
 if [ $setup = yes ]; then
     flowerbox/tools/setup.sh
