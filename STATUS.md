@@ -117,3 +117,22 @@ commit, what was tried and what happened, with links to the captures in
   [`bench/2026-12-15-1650-j3-fx-on-1khz-150mv-cpu.csv`](bench/2026-12-15-1650-j3-fx-on-1khz-150mv-cpu.csv)
   ([plot](bench/2026-12-15-1650-j3-fx-on-1khz-150mv-cpu.png)),
   [manifest](bench/MANIFEST.md).
+- 2026-12-25 08:35-09:20: **Daisy Bootloader reinstalled, and the factory
+  self-test program still runs.** `dsy_bootloader_v6_4-extdfu-2000ms.bin`
+  (`make program-boot` with that `BOOT_BIN`) flashed over ROM DFU, usual
+  `Error 74`. After RESET the USER LED pulsed, then the factory program
+  started: USER LED and LED1 blinking, LED2 cycling red, green, blue (user).
+  J7 showed the bootloader (`0483:df11` "Daisy Bootloader") for about 2 s,
+  then `0483:4009` "Daisy" / "Seed" with its JSON readings. So the many ROM
+  DFU flashes since 2026-12-12 left QSPI alone. In an amp's FX loop it
+  played an extremely loud tone (user). On the bench, with no input, J3
+  carries a steady **440 Hz sine at 1.51 V peak** (1.07 V rms), about half
+  of full scale and 20 dB above normal playing level (150 mV peak). A
+  1.7 kHz, 150 mV tone into J2 does not reach J3 (below 0.1 mV; the J2
+  connection itself was not checked separately). So this program generates
+  its own test tone and can't be used for the FX-loop comparison.
+  [`bench/2026-12-25-0916-j3-factory-demo-no-input.csv`](bench/2026-12-25-0916-j3-factory-demo-no-input.csv)
+  ([plot](bench/2026-12-25-0916-j3-factory-demo-no-input.png)),
+  [`bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.csv`](bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.csv)
+  ([plot](bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.png)),
+  [manifest](bench/MANIFEST.md).
