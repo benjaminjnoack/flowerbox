@@ -115,7 +115,7 @@ From libDaisy's linker script for programs in internal flash
 |--------|---------|------|-------|
 | Internal flash | 0x08000000 | 128 KB | The Daisy Bootloader, or a program built with `APP_TYPE=BOOT_NONE`: there the passthrough already uses 78% ([libdaisy.md](libdaisy.md#footprint)) |
 | DTCM RAM | 0x20000000 | 128 KB | Fastest data RAM |
-| SRAM (AXI) | 0x24000000 | 512 KB | Default home of `.bss`/`.data`: delay lines and DaisySP buffers go here |
+| SRAM (AXI) | 0x24000000 | 512 KB | The program in an SRAM build (480 KB of it), whose `.bss`/`.data` go in DTCM instead; home of `.bss`/`.data` with `BOOT_NONE` ([flashing.md](flashing.md#the-daisy-bootloader)) |
 | RAM_D2 | 0x30000000 | 288 KB | libDaisy's DMA buffers (audio) |
 | RAM_D3 | 0x38000000 | 64 KB | |
 | ITCM RAM | 0x00000000 | 64 KB | |
@@ -132,6 +132,13 @@ From libDaisy's linker script for programs in internal flash
   (396 KB) in SDRAM; its output was clean, and with no input its noise at
   J3 was 0.4 mV RMS against 0.3 mV in bypass, so nothing left over in the
   uncleared SDRAM came out (verb-garden `STATUS.md`, 17:30-17:31).
+  **It costs CPU:** moving verb-garden's plate (145 KB, about 33 accesses
+  a sample) and pre-delay from SRAM to SDRAM went with a rise from 43% to
+  49% average (979032c, 2026-12-25; the build also changed from internal
+  flash to SRAM). **Constructors:** static ones run before
+  `DaisySeed::Init()` starts the SDRAM, so an object there must not write
+  in its constructor (no member initialisers); set everything in its
+  `Init`.
 - **QSPI flash:** IS25LP064A, 8 MB, memory-mapped at 0x90000000 (libDaisy
   `src/daisy_seed.cpp:240-251`). The factory self-test lives there.
 - **Bigger programs:** the Daisy Bootloader runs programs from SRAM (up to

@@ -11,7 +11,8 @@ a pedal aren't listed: see `git log`.
   with the stack. If the link fails with "region `DTCMRAM' overflowed", or
   the pedal should stay in internal flash, add `APP_TYPE = BOOT_NONE` to its
   `Makefile` above the `include` (it can go in before the update).
-  **verb-garden needs this.** Otherwise install the bootloader once if the
+  Moving long buffers to SDRAM also works (verb-garden did;
+  `docs/seed3.md`, "SDRAM"). Otherwise install the bootloader once if the
   board has lost it (`make program-boot`), then flash over J7
   (`docs/flashing.md`). The program is now `build/sram/<TARGET>.bin`; an old
   `build/<TARGET>.bin` is stale. The `id` reply ends with
