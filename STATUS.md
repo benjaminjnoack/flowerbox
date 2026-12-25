@@ -162,3 +162,10 @@ commit, what was tried and what happened, with links to the captures in
   [QSPI, fx on](bench/2026-12-25-0921-j3-fx-on-1khz-150mv-boot-qspi.png),
   [QSPI, fx off](bench/2026-12-25-0921-j3-fx-off-1khz-150mv-boot-qspi.png),
   [manifest](bench/MANIFEST.md).
+- 2026-12-25 13:45-14:00, with daisy-driver (its `STATUS.md`): `bootloader`
+  followed by `make program-dfu` replaced flowerbox's `BOOT_SRAM` build with
+  daisy-driver's, no buttons. Later daisy-driver's internal-flash build
+  (87b9ab6, flowerbox 2cbeaa3) went on over ROM DFU, and there `bootloader`
+  is refused with `err` and the program keeps running: the check left open
+  above. Internal flash and SRAM measured the same. The board no longer has
+  the Daisy Bootloader; `make program-boot` puts it back.
