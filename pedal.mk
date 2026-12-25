@@ -78,3 +78,27 @@ FORCE:
 libs:
 	$(MAKE) -C $(LIBDAISY_DIR)
 	$(MAKE) -C $(DAISYSP_DIR)
+
+# Flashing and testing on the bench, without buttons (docs/flashing.md,
+# docs/testing.md):
+#   make flash      build, flash over J7, check that the new build answers
+#   make test       the same, then the bench tests
+#   make test-only  the bench tests, on the firmware already on the board
+# Options for the tests: RECORD=1 saves the results in bench/, ANY=1 lets
+# test-only accept firmware that isn't this checkout's, PYTEST_ARGS="-k ..."
+# goes to pytest.
+PYTHON      ?= .venv/bin/python
+BENCH_TOOLS  = $(FLOWERBOX_DIR)/tools/bench
+
+.PHONY: flash test test-only
+ifeq ($(APP_TYPE),BOOT_NONE)
+flash test:
+	@echo "make $@: an internal-flash build can't be flashed without buttons." >&2
+	@echo "Flash it by hand (docs/flashing.md), then: make test-only APP_TYPE=BOOT_NONE" >&2
+	@exit 1
+else
+flash: all
+	@$(PYTHON) $(BENCH_TOOLS)/flash.py --target $(TARGET) \
+		--bin $(BUILD_DIR)/$(TARGET).bin -- \
+		$(MAKE) --no-print-directory program-dfu APP_TYPE=$(APP_TYPE)
+endif
