@@ -127,7 +127,7 @@ over J7 without buttons, use the Daisy Bootloader:
      ([docs/pedal-kit.md](docs/pedal-kit.md#as-shipped-user-observations-2026-12-12)).
 - Move the pedals that need more than 128 KB to the Daisy Bootloader
   (`APP_TYPE`, [docs/flashing.md](docs/flashing.md#the-daisy-bootloader)). daisy-driver
-  builds as `BOOT_SRAM` but hasn't run that way. verb-garden's buffers are too
+  runs as `BOOT_SRAM` (2026-12-25, its `STATUS.md`). verb-garden's buffers are too
   big for `BOOT_SRAM`'s 128 KB of variable space: put more in SDRAM, or
   measure it with `BOOT_QSPI`.
 
