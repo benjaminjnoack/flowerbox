@@ -5,6 +5,15 @@ one), what changed, and what a pedal does about it. `tools/update.sh`
 prints entries that arrive with an update. Changes that need nothing from
 a pedal aren't listed: see `git log`.
 
+- 2026-12-25: **Bench tests: `make test`** (and `make flash`,
+  `make test-only`; `docs/testing.md`). After updating, run
+  `flowerbox/tools/setup.sh` once to install pytest. The tests every pedal
+  shares then work as they are. For the pedal's own, copy
+  `flowerbox/template/tests/` to `tests/`, put its knobs and settings in
+  `tests/conftest.py`, and replace the passthrough test. If the pedal's
+  `Makefile` defines `flash`, `test` or `test-only` itself, rename those
+  targets.
+
 - 2026-12-25: **The default build now runs from SRAM under the Daisy
   Bootloader** (`APP_TYPE` defaults to `BOOT_SRAM`; it was internal flash).
   Before updating, check that the pedal's variables fit in 128 KB together

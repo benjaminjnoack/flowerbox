@@ -114,6 +114,7 @@ def pedal_session(request):
     s = Session(request.config)
     yield s
     try:
+        s.pedal._drain()  # a reply left over from an interrupted test
         s.apply(s.found)
         if request.config.getoption("record"):
             record(request.session)

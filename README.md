@@ -60,8 +60,8 @@ Details and the convention every project keeps to:
 ```sh
 tools/setup.sh     # once: submodules, libDaisy + DaisySP, bench venv
 make
-.venv/bin/python tools/bench/pedal_remote.py bootloader && sleep 2
-make program-dfu   # over J7
+make flash         # over J7, and check that the new build answers
+make test          # the same, then the bench tests
 ```
 
 No buttons are needed while a flowerbox SRAM build is running. The program
@@ -89,7 +89,8 @@ flash instead, which replaces the bootloader. Full steps:
 | `lib/` | libDaisy v9.0.0 and DaisySP 599511b (git submodules) |
 | `docs/` | Hardware and workflow knowledge, with sources |
 | `tools/setup.sh`, `tools/new-project.sh`, `tools/update.sh` | Setup; a new pedal; moving a pedal to a newer flowerbox |
-| `tools/bench/` | `scope.py` (Analog Discovery 2), `pedal_remote.py` |
+| `tools/bench/` | `scope.py` (Analog Discovery 2), `pedal_remote.py`, `flash.py`, and the test harness with the tests every pedal shares |
+| `tests/` | flowerbox's own bench tests, of the passthrough ([docs/testing.md](docs/testing.md)) |
 | `bench/` | flowerbox's own captures and `MANIFEST.md` |
 
 ## To do

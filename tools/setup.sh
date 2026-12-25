@@ -5,7 +5,8 @@
 #   2. build both libraries (in flowerbox/lib/),
 #   3. make the Python venv for the bench tools: .venv/ at the project's top.
 # Needs arm-none-eabi-gcc, make, git and python3 (docs/flashing.md).
-# Safe to run again; tools/update.sh runs it after moving flowerbox.
+# Safe to run again; run it after an update that changes the
+# bench tools' requirements (CHANGES.md says so).
 set -eu
 fb=$(cd "$(dirname "$0")/.." && pwd)
 # The project: the pedal whose submodule this flowerbox is, else flowerbox.

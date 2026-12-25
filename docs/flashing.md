@@ -109,6 +109,12 @@ pedal's `Makefile`. The bootloader adds about 2 s before the program starts.
 
 ### Flash a program over J7
 
+`make flash` does all of this from a running flowerbox SRAM or QSPI program
+(or a board already waiting in the Daisy Bootloader): it builds, enters the
+bootloader, flashes, waits for J7 and checks with `id` that the new build is
+running. About 4 s after the build (2026-12-25). It refuses to flash a board
+that is in the ROM's DFU. By hand:
+
 1. Get into the bootloader:
    - **From a running flowerbox `BOOT_SRAM` or `BOOT_QSPI` program:**
      `pedal_remote.py bootloader`. No buttons. In a script, wait

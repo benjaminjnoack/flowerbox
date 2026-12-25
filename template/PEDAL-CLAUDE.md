@@ -14,6 +14,9 @@ flowerbox's notes apply here; read them first:
   flags and includes `flowerbox/pedal.mk`.
 - `README.md` (with its "Controls"), `STATUS.md` (the dated log of what was
   tried on hardware), `bench/` and `notes/` are this pedal's own record.
+- `tests/` holds this pedal's bench tests. Keep them in step with the
+  effect, and run `make test` after changing it or updating flowerbox
+  (`flowerbox/docs/testing.md`).
 - Never change files under `flowerbox/` as part of pedal work. A change
   that every pedal needs goes into flowerbox as flowerbox's notes describe
   ("From inside a pedal").

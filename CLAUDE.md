@@ -22,7 +22,7 @@ Run tools and `make` from the top of the repository you are working in.
 | Starting files for a pedal (a passthrough) | `template/` | flowerbox |
 | The effect: knob names, settings, DSP, LED2 | `effect.cpp` (+ own sources) | the pedal |
 | `TARGET`, LGPL flag, extra sources | `Makefile` | the pedal |
-| README, `STATUS.md` (the hardware log), `bench/`, `notes/` | | each repository its own |
+| README, `STATUS.md` (the hardware log), `tests/`, `bench/`, `notes/` | | each repository its own |
 
 A pedal pins one flowerbox commit. It never copies or edits flowerbox's
 files in its own tree; everything a pedal needs to change is in
@@ -55,6 +55,10 @@ flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
   The default build runs from SRAM under the Daisy Bootloader. Flash it over
   J7 with no buttons: `pedal_remote.py bootloader`, wait 2 s, `make
   program-dfu` (`docs/flashing.md`).
+- `make flash` does those steps and checks the result. `make test` does the
+  same and then runs the bench tests (standard setup, SW2 on remote);
+  `make test-only` tests what is already on the board. Fixtures, limits and
+  what the tests don't cover: `docs/testing.md`.
 - `make APP_TYPE=BOOT_NONE` builds for internal flash: BOOT+RESET on the
   **Seed3's own USB-C**, `program-dfu` with the same `APP_TYPE`, then RESET for
   J7. That **replaces the Daisy Bootloader**, so do it only when asked.
@@ -118,7 +122,9 @@ that move painless:
   required step, a changed command) goes in `CHANGES.md`, newest first,
   with what to change. `tools/update.sh` prints the new entries.
 - **Check `core/` changes on hardware** with flowerbox's own build (the
-  template passthrough), recorded in flowerbox's `STATUS.md`.
+  template passthrough): `make test`, plus by hand whatever the change
+  touches that the tests can't reach (`docs/testing.md`, "Not covered").
+  Record it in flowerbox's `STATUS.md`.
 - Keep flowerbox free of any one pedal's specifics. Measurement data stays
   in the repository that took it.
 

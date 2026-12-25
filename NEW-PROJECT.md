@@ -24,7 +24,7 @@ The script:
 - makes `../<Name>` a new git repository with the files of `template/`: a
   `Makefile` (`TARGET = <Name>`, includes `flowerbox/pedal.mk`), the
   passthrough `effect.cpp`, a README, a `LICENSE` (MIT), a `CLAUDE.md` that imports
-  flowerbox's, `.gitignore` and an empty `bench/MANIFEST.md`;
+  flowerbox's, starting `tests/`, `.gitignore` and an empty `bench/MANIFEST.md`;
 - adds this flowerbox, at its current commit, as the submodule
   `flowerbox/` (URL: flowerbox's origin), and commits;
 - runs `flowerbox/tools/setup.sh` (libDaisy and DaisySP from GitHub,
@@ -41,6 +41,8 @@ Before changing anything, flash the untouched pedal
 
 - `.venv/bin/python flowerbox/tools/bench/pedal_remote.py id` reports
   `id <Name> <rev> built …`;
+- on the bench, `make test` flashes it and passes
+  ([docs/testing.md](docs/testing.md));
 - the guitar sounds the same with SW3 on and off; LED1 follows SW3.
 
 This proves the toolchain, the flashing and the kit before any DSP is in
@@ -75,6 +77,9 @@ Everything happens in `effect.cpp`, against `flowerbox/core/effect.h`.
 - If the effect needs something `core/effect.h` can't express, extend
   flowerbox (`CLAUDE.md`, "Changing flowerbox") instead of working around
   it.
+- Update `tests/` along with the effect: the baseline when a knob or
+  setting changes, and a test for each thing the effect promises
+  ([docs/testing.md](docs/testing.md)). Set limits once it is measured (5).
 - Build, commit, flash, and have the user play it. Record what they say in
   `STATUS.md` and the commit message.
 

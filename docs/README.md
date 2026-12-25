@@ -22,6 +22,7 @@ the pedal's own.
 | Toolchain, setup, flashing over DFU, the Daisy Bootloader | [flashing.md](flashing.md) |
 | Driving the pedal from a script over J7; the command convention; USB noise | [remote-control.md](remote-control.md) |
 | AD2 setup, capture policy, floors, what `scope.py` reports, frequency response | [bench.md](bench.md) |
+| Running and writing the bench tests (`make test`); what they don't cover | [testing.md](testing.md) |
 | Where sources disagree, and what isn't known | [errata.md](errata.md) |
 | Document revisions, URLs, hashes; library commits; how citations are written | [sources.md](sources.md) |
 | The README banner picture: style, how to draw one for a pedal | [banners.md](banners.md) |
