@@ -154,6 +154,15 @@ J7 connected to a Linux laptop.
   Seed3's QSPI flash runs at power-up. On J7 it enumerates as `0483:4009`
   ("Daisy" / "Seed"), a composite of USB Audio, USB MIDI and a CDC serial
   port that sends one JSON line of control readings about every 34 ms.
+- **NEVER put the factory program in an amp's FX loop, or into an amp at
+  all.** It plays a constant 440 Hz sine at 1.51 V peak on J3, with or
+  without input: about 20 dB above normal playing level (150 mV peak), and
+  about half of full scale. It does not pass J2 through
+  (`bench/2026-12-25-0916-j3-factory-demo-*`). In the FX loop of the user's
+  amp it was "police siren loud" (user, 2026-12-25): a loop's return feeds
+  the power amp, so the preamp's gain and any volume control before the loop
+  don't turn it down. Measure an unknown program at J3 before connecting it
+  to an amp.
 - **Daisy Bootloader.** Press RESET, then BOOT within the 2.5 s grace period
   (Daisy docs: bootloader). It appears on J7 (not the Seed3's own port) as
   `0483:df11` "Electrosmith" / "Daisy Bootloader", with the QSPI flash at

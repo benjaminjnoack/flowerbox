@@ -116,17 +116,11 @@ and unplug the Seed3's USB-C. Full steps: [docs/flashing.md](docs/flashing.md).
      lift the sleeve of one loop cable (never the amp's mains earth);
      change the block size and listen for the pitch to follow (96 samples:
      500 Hz, 24: 2 kHz); measure the tone's frequency and level.
-  2. **See whether our program causes it**, by running the program the
-     board shipped with in the same loop. It should still be in QSPI flash,
-     but needs a Daisy Bootloader back in internal flash to start
-     (`make program-boot`, not tried yet:
-     [docs/flashing.md](docs/flashing.md#the-daisy-bootloader-not-used)).
-     Don't flash anything during the bootloader's grace period: that
-     overwrites QSPI, and there is no backup. Hearing the tone there would
-     clear our program. Not hearing it only counts if the factory program
-     passes audio from J2 to J3, which is not known. Also try flowerbox's
-     passthrough, which loads the processor about 0.5% against
-     verb-garden's 43%.
+  2. **See whether our program causes it:** try flowerbox's passthrough in
+     the same loop. It loads the processor about 0.5% against verb-garden's
+     43%. **NEVER use the factory program for this:** it plays its own
+     440 Hz tone at 1.51 V peak, dangerously loud through a power amp
+     ([docs/pedal-kit.md](docs/pedal-kit.md#as-shipped-user-observations-2026-12-12)).
 - Investigate building a flowerbox program to run either as now (directly
   from the 128 KB internal flash) or with the Daisy Bootloader installed
   (from SRAM, up to 480 KB, or QSPI, almost 8 MB), chosen at build time.

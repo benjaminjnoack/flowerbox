@@ -130,7 +130,8 @@ commit, what was tried and what happened, with links to the captures in
   of full scale and 20 dB above normal playing level (150 mV peak). A
   1.7 kHz, 150 mV tone into J2 does not reach J3 (below 0.1 mV; the J2
   connection itself was not checked separately). So this program generates
-  its own test tone and can't be used for the FX-loop comparison.
+  its own test tone and can't be used for the FX-loop comparison. **NEVER
+  put it in an FX loop again:** "police siren loud" (user).
   [`bench/2026-12-25-0916-j3-factory-demo-no-input.csv`](bench/2026-12-25-0916-j3-factory-demo-no-input.csv)
   ([plot](bench/2026-12-25-0916-j3-factory-demo-no-input.png)),
   [`bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.csv`](bench/2026-12-25-0916-j3-factory-demo-1700hz-150mv.csv)
