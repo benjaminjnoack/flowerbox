@@ -29,14 +29,44 @@ C_INCLUDES += -I$(FLOWERBOX_CORE) -I$(PEDAL_DIR)
 LIBDAISY_DIR ?= $(FLOWERBOX_DIR)/lib/libDaisy
 DAISYSP_DIR  ?= $(FLOWERBOX_DIR)/lib/DaisySP
 
+# Where the program runs, chosen in the pedal's Makefile (before the include)
+# or per build, `make APP_TYPE=BOOT_SRAM` (docs/flashing.md):
+#   BOOT_NONE  internal flash, flashed over the ROM's DFU (the default)
+#   BOOT_SRAM  stored in QSPI flash, run from SRAM by the Daisy Bootloader
+#   BOOT_QSPI  stored in and run from QSPI flash, under the Daisy Bootloader
+# Each has its own output directory, because objects built for one can't be
+# linked into another. libDaisy's Makefile sets BUILD_DIR unconditionally,
+# hence the override.
+APP_TYPE ?= BOOT_NONE
+APP_NAME_BOOT_NONE = flash
+APP_NAME_BOOT_SRAM = sram
+APP_NAME_BOOT_QSPI = qspi
+APP_NAME := $(APP_NAME_$(APP_TYPE))
+ifneq ($(APP_TYPE),BOOT_NONE)
+override BUILD_DIR := build/$(APP_NAME)
+endif
+
 SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
+
+# The bootloader `make program-boot` installs. "extdfu" takes DFU on
+# D29/D30, which is the kit's J7; libDaisy's default takes it on the Seed3's
+# own USB-C (Daisy docs: bootloader).
+BOOT_BIN ?= $(SYSTEM_FILES_DIR)/dsy_bootloader_v6_4-extdfu-2000ms.bin
+
 include $(SYSTEM_FILES_DIR)/Makefile
+
+# libDaisy's rule for BUILD_DIR is a plain mkdir, which needs the parent.
+ifneq ($(APP_TYPE),BOOT_NONE)
+$(BUILD_DIR): | build
+build:
+	mkdir -p $@
+endif
 
 # Build identification for the "id" command (core/version.cpp): the
 # revision of the repository make runs in (the pedal's, which pins
 # flowerbox's). Rebuilt every time so it is never stale.
 GIT_REV := $(shell git describe --always --dirty 2>/dev/null || echo unknown)
-$(BUILD_DIR)/version.o: CPPFLAGS += -DGIT_REV=\"$(GIT_REV)\" -DPROJECT_NAME=\"$(TARGET)\"
+$(BUILD_DIR)/version.o: CPPFLAGS += -DGIT_REV=\"$(GIT_REV)\" -DPROJECT_NAME=\"$(TARGET)\" -DAPP_NAME=\"$(APP_NAME)\"
 $(BUILD_DIR)/version.o: FORCE
 .PHONY: FORCE libs
 FORCE:

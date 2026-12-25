@@ -1,6 +1,7 @@
 // Remote-control commands (one per line, words separated by spaces):
 //
-//   id                     project name, firmware revision, build time
+//   id                     project name, firmware revision, build time and
+//                          where it runs (app=flash|sram|qspi)
 //   mode                   "mode remote" or "mode local" (SW2)
 //   get                    one "state" line: mode, values in effect and
 //                          the physical controls
@@ -34,6 +35,7 @@ using namespace daisy;
 extern const char* const kProjectName;
 extern const char* const kGitRev;
 extern const char* const kBuildTime;
+extern const char* const kAppName;
 
 namespace remote_commands
 {
@@ -340,9 +342,9 @@ void HandleCommand(char* line)
     }
     else if(strcmp(cmd, "id") == 0)
     {
-        char reply[96];
-        snprintf(reply, sizeof reply, "id %s %s built %s", kProjectName,
-                 kGitRev, kBuildTime);
+        char reply[128];
+        snprintf(reply, sizeof reply, "id %s %s built %s app=%s", kProjectName,
+                 kGitRev, kBuildTime, kAppName);
         remote::SendLine(reply);
     }
     else if(strcmp(cmd, "help") == 0)
