@@ -182,3 +182,23 @@ commit, what was tried and what happened, with links to the captures in
   [`bench/2026-12-25-1410-j3-fx-on-1khz-150mv-default-sram.csv`](bench/2026-12-25-1410-j3-fx-on-1khz-150mv-default-sram.csv)
   ([plot](bench/2026-12-25-1410-j3-fx-on-1khz-150mv-default-sram.png)),
   [manifest](bench/MANIFEST.md).
+- 2026-12-25 14:48-15:00: **bench tests added: `make flash`, `make test`**
+  (`docs/testing.md`). Everything over J7, no buttons, SW2 on remote.
+  `core/` unchanged. `make test` on 8791cd4: 26 passed in 19 s after a 3.8 s
+  flash. Bypass +0.20 dB, THD 0.08%, J3 noise 0.21 mV rms in 20 Hz-20 kHz
+  with W1 off; effect on, the same within 0.001 dB, response relative to
+  bypass -0.02 to +0.03 dB; load 0.47%. Five `test-only` runs before it all
+  passed.
+  - **The tests can fail:** builds with the effect scaled by 0.9, bypass
+    scaled by 0.9 (both read about -0.72 dB) and the knob range check
+    removed each failed the tests meant to catch them (not committed).
+  - **Refused with the reason:** a `-dirty` build, changed `core/` files,
+    another project's firmware, the AD2 in use, `APP_TYPE=BOOT_NONE`. Ctrl-C
+    put the controls back.
+  - A new pedal from `tools/new-project.sh` passed its 22 tests, and
+    verb-garden 72e1674 the 21 shared ones (peak load 54%).
+  - Not tried: SW2 on local, and the probes off or reversed. Hand controls,
+    LEDs, a cold start and a guitar were not checked.
+  Left on the board: verb-garden 72e1674.
+  [`bench/2026-12-25-1457-test-results.csv`](bench/2026-12-25-1457-test-results.csv),
+  [manifest](bench/MANIFEST.md).
