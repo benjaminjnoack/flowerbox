@@ -166,8 +166,9 @@ J7 connected to a Linux laptop.
   full scale" above): 26 dB above normal playing level (150 mV peak) and
   6 dB above the factory program's tone. On 2026-12-26 an overdrive with up
   to 60 dB of gain had its level matching switched off over J7, in front of
-  a 35 W solid-state amp with the master at about 8:00: a tone "screamed as
-  though at max volume" when the amp was unmuted (user). The level at J3
+  a 35 W solid-state amp with the master at about 8:00, with a guitar
+  plugged in and held, not played: "insanely loud distortion", like a
+  Marshall stack at 10, when the amp was unmuted (user). The level at J3
   wasn't measured.
 - **Daisy Bootloader.** Press RESET, then BOOT within the 2.5 s grace period
   (Daisy docs: bootloader). It appears on J7 (not the Seed3's own port) as
