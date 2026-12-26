@@ -1,6 +1,8 @@
 # Notes for coding agents
 
-Firmware for the Daisy Seed3 in the Seed3 Pedal dev kit, built on libDaisy
+Firmware for the Daisy
+[Seed3](https://daisy.audio/products/seed3) in the
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), built on libDaisy
 and DaisySP. These notes apply in **flowerbox** itself and in every **pedal
 project** built on it, which has flowerbox as its `flowerbox/` submodule
 and imports this file from its own `CLAUDE.md`.
@@ -99,8 +101,9 @@ flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
   was read. Say what was not recorded rather than guessing.
 - Commit the capture and its manifest row together, and link the capture
   from the `STATUS.md` entry it supports.
-- Prefer `tools/bench/scope.py`, run from the repository's top (Analog
-  Discovery 2 via the WaveForms SDK; see `tools/bench/README.md` and
+- Prefer `tools/bench/scope.py`, run from the repository's top
+  ([Analog Discovery 2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/)
+  via the WaveForms SDK; see `tools/bench/README.md` and
   `docs/bench.md`), to screenshots: it saves the data and writes the
   manifest row itself. Close WaveForms before running it.
 - If a capture lands elsewhere (e.g. WaveForms saving `default.dwf3work`

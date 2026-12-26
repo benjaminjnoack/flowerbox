@@ -29,10 +29,13 @@ commit, what was tried and what happened, with links to the captures in
   [`bench/2026-12-13-2110-j3-fx-on-1khz-150mv.csv`](bench/2026-12-13-2110-j3-fx-on-1khz-150mv.csv)
   ([plot](bench/2026-12-13-2110-j3-fx-on-1khz-150mv.png)),
   [manifest](bench/MANIFEST.md).
-- 2026-12-13, user, after the 21:10 captures: LED1 works and the Seed3
+- 2026-12-13, user, after the 21:10 captures: LED1 works and the
+  [Seed3](https://daisy.audio/products/seed3)
   user LED blinks on remote commands; a guitar sounds the same with the
   effect on and off. flowerbox 37a28ca is verified on hardware.
-- 2026-12-14 18:50: bench moved to one USB-C hub (AD2, the Seed3's own
+- 2026-12-14 18:50: bench moved to one USB-C hub
+  ([AD2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/),
+  the Seed3's own
   USB-C and J7; user). 35d3b96 flashed over ROM DFU through the hub (usual
   `Error 74`); after RESET (user) `id` reports `flowerbox 35d3b96`, `get`
   works, SW2 on local.

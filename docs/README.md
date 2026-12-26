@@ -1,7 +1,8 @@
 # flowerbox docs
 
-Everything needed to write, flash and measure firmware for the Daisy Seed3
-in the Seed3 Pedal dev kit. These are summaries with citations, not copies
+Everything needed to write, flash and measure firmware for the Daisy
+[Seed3](https://daisy.audio/products/seed3) in the
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal). These are summaries with citations, not copies
 of the source documents. [sources.md](sources.md) lists every source with
 its revision, URL and hash.
 
@@ -21,7 +22,7 @@ the pedal's own.
 | Which DaisySP module for which effect; LGPL; measured quirks | [daisysp.md](daisysp.md) |
 | Toolchain, setup, flashing over DFU, the Daisy Bootloader | [flashing.md](flashing.md) |
 | Driving the pedal from a script over J7; the command convention; USB noise | [remote-control.md](remote-control.md) |
-| AD2 setup, capture policy, floors, what `scope.py` reports, frequency response | [bench.md](bench.md) |
+| [AD2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/) setup, capture policy, floors, what `scope.py` reports, frequency response | [bench.md](bench.md) |
 | Running and writing the bench tests (`make test`); what they don't cover | [testing.md](testing.md) |
 | Where sources disagree, and what isn't known | [errata.md](errata.md) |
 | Document revisions, URLs, hashes; library commits; how citations are written | [sources.md](sources.md) |

@@ -45,7 +45,8 @@ Before changing anything, flash the untouched pedal
   ([docs/testing.md](docs/testing.md));
 - the guitar sounds the same with SW3 on and off; LED1 follows SW3.
 
-This proves the toolchain, the flashing and the kit before any DSP is in
+This proves the toolchain, the flashing and the
+[Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal) before any DSP is in
 the way. Start the status log, `STATUS.md`, with the result.
 
 ## 4. Write the effect
@@ -85,7 +86,9 @@ Everything happens in `effect.cpp`, against `flowerbox/core/effect.h`.
 
 ## 5. Measure
 
-With the AD2 in the standard setup ([docs/bench.md](docs/bench.md)), SW2 on
+With the
+[Analog Discovery 2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/)
+(AD2) in the standard setup ([docs/bench.md](docs/bench.md)), SW2 on
 remote and J7 connected:
 
 ```sh

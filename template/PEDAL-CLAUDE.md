@@ -1,6 +1,8 @@
 # Notes for coding agents
 
-This is a pedal project for the Daisy Seed3 Pedal dev kit, built on
+This is a pedal project for the Daisy
+[Seed3](https://daisy.audio/products/seed3) in the
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), built on
 **flowerbox**, which is the `flowerbox/` submodule pinned at one commit.
 flowerbox's notes apply here; read them first:
 

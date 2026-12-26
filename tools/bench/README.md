@@ -4,8 +4,8 @@ Host-side scripts for measuring the pedal.
 
 | File | What it does |
 |------|--------------|
-| [scope.py](scope.py) | Drives the Analog Discovery 2 through Digilent's WaveForms SDK (`libdwf.so`, installed with WaveForms 3.25.1): tone in on W1, output on CH1, numbers and plots out. Saves every capture in the project's `bench/` and appends its row to `bench/MANIFEST.md` |
-| [pedal_remote.py](pedal_remote.py) | Client for the remote-control port on the kit's USB-C (J7). Command-line tool and module; `scope.py` uses it automatically when the port is present. Standard library only |
+| [scope.py](scope.py) | Drives the [Analog Discovery 2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/) (AD2) through Digilent's WaveForms SDK (`libdwf.so`, installed with WaveForms 3.25.1): tone in on W1, output on CH1, numbers and plots out. Saves every capture in the project's `bench/` and appends its row to `bench/MANIFEST.md` |
+| [pedal_remote.py](pedal_remote.py) | Client for the remote-control port on the [Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal)'s USB-C (J7). Command-line tool and module; `scope.py` uses it automatically when the port is present. Standard library only |
 | [flash.py](flash.py) | What `make flash` runs: flash over J7 without buttons and check the result ([docs/flashing.md](../../docs/flashing.md)). Standard library only |
 | [pedal_test.py](pedal_test.py), [shared_tests/](shared_tests/) | What `make test` runs: the pytest fixtures for the pedal and the AD2, and the tests that hold for every pedal ([docs/testing.md](../../docs/testing.md)) |
 | [requirements.txt](requirements.txt) | Pinned numpy, matplotlib and pytest (and their dependencies) for `scope.py` and the tests |
