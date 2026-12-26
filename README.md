@@ -119,7 +119,8 @@ flash instead, which replaces the bootloader. Full steps:
   about 1 kHz by ear, the same with the effect on or bypassed. The kit ran
   from an isolated pedal supply with no USB connected. No tone with the kit
   alone in front of the amp, nor with a BOSS pedal in the same loop. No
-  other firmware was tried and nothing was measured.
+  other firmware was tried and nothing was measured. Still there on
+  2026-12-26 with verb-garden in the amp's loop (user); not measured.
   1. **Identify the root cause.** Unproven hypothesis: the processor's
      bursts of work, one per 48-sample block (1 kHz), reach the audio
      through the ground loop formed by the send and return cables. Tests:
