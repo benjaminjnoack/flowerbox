@@ -161,6 +161,14 @@ J7 connected to a Linux laptop.
   the power amp, so the preamp's gain and any volume control before the loop
   don't turn it down. Measure an unknown program at J3 before connecting it
   to an amp.
+- **Output level into an amp: measure at J3 first, whatever the amp's
+  volume.** Firmware can put out full scale, about 2.9 V peak ("Measured
+  full scale" above): 26 dB above normal playing level (150 mV peak) and
+  6 dB above the factory program's tone. On 2026-12-26 an overdrive with up
+  to 60 dB of gain had its level matching switched off over J7, in front of
+  a 35 W solid-state amp with the master at about 8:00: a tone "screamed as
+  though at max volume" when the amp was unmuted (user). The level at J3
+  wasn't measured.
 - **Daisy Bootloader.** Press RESET, then BOOT within the 2.5 s grace period
   (Daisy docs: bootloader). It appears on J7 (not the Seed3's own port) as
   `0483:df11` "Electrosmith" / "Daisy Bootloader", with the QSPI flash at

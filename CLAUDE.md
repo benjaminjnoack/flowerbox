@@ -75,6 +75,19 @@ flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
   `docs/bench.md`.
 - Nothing in the audio callback may block; commands run in the main loop.
 
+## Amp safety
+
+- **NEVER suggest connecting a pedal to an amp, at any amp volume, until
+  what comes out of it has been measured at J3 and is not extremely loud.**
+  This covers the front input as well as the FX loop, and every change of
+  firmware, setting or remote switch made while an amp is connected.
+- Measure the exact state to be played, with no input and at playing level
+  (150 mV peak), at the loudest settings the test allows. Compare it with
+  bypass. A low master volume or a mute switch is not a safeguard.
+- `set match off`, or any switch that bypasses level matching or a limiter,
+  is for the bench only: disconnect the amp first. Why:
+  `docs/pedal-kit.md`, "Output level into an amp".
+
 ## Bench captures
 
 - Every screenshot or instrument file taken while measuring (scope
