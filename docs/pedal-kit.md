@@ -170,6 +170,12 @@ J7 connected to a Linux laptop.
   plugged in and held, not played: "insanely loud distortion", like a
   Marshall stack at 10, when the amp was unmuted (user). The level at J3
   wasn't measured.
+- **Restarting sends full-scale bursts to J3: have the amp off first.**
+  Flashing over J7, with its two restarts, gave bursts of at least 2.78 V
+  (up to about 0.5 ms each) and, when the firmware started, a swing from
+  -2.76 V to +0.54 V over about 0.3 s (daisy-driver 441c4d4, 2026-12-26,
+  its `bench/2026-12-26-1301-j3-flash-restart-bursts.png`). The scope's range
+  probably clipped them. Power on and off were not measured; assume the same.
 - **Daisy Bootloader.** Press RESET, then BOOT within the 2.5 s grace period
   (Daisy docs: bootloader). It appears on J7 (not the Seed3's own port) as
   `0483:df11` "Electrosmith" / "Daisy Bootloader", with the QSPI flash at
