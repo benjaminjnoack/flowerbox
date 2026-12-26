@@ -1,7 +1,7 @@
 # Measuring the pedal on the bench
 
 How a flowerbox project measures its audio path with the Analog Discovery 2
-(AD2) and keeps the records. Worked out on Pedal-Overdrive (2026-12-13).
+(AD2) and keeps the records.
 Tools: [tools/bench/](../tools/bench/README.md).
 
 ## Equipment
@@ -171,9 +171,9 @@ Why a multitone:
   repeats at 12.2 Hz, and `Balance`'s 10 Hz follower tracks it. Tones more
   than about 15 dB down read up to 11 dB off the model, differently each run.
   With the follower off (`set match off`), the same filter matched DaisySP's
-  model to within 0.1 dB in the passband and 0.6 dB at 30 dB down
-  (Pedal-Overdrive, 2026-12-13). Give any firmware with a level follower or
-  compressor this test switch.
+  model to within 0.1 dB down to -20 dB and 0.5 dB at 30 dB down
+  (daisy-driver facb221, 2026-12-25). Give any firmware with a level follower
+  or compressor this test switch.
 - **Keep the nonlinear stages linear.** Measure filters with drive at 0 dB
   gain.
 - `sweep` (stepped sine) is fine for paths without level-dependent gain.

@@ -4,8 +4,7 @@ A test script that sets the knobs and switches makes measurements
 repeatable and records the exact settings: sweep a parameter while the AD2
 plays into J2 and records J3. flowerbox has this built in: USB serial on the
 kit's USB-C port J7, toggle SW2 to hand control to the script, and a small
-text protocol that `tools/bench/pedal_remote.py` and `scope.py` speak. It
-was designed and proven on Pedal-Overdrive (2026-12-13).
+text protocol that `tools/bench/pedal_remote.py` and `scope.py` speak.
 
 ## Using it
 
@@ -57,9 +56,10 @@ as `match`) as entries in `effect::kSettings` in its `effect.cpp`
 hardware ones), and a `help set <name> …` line. SW1 and the buttons are
 copied into remote mode like the knobs; `Source::kRemote` settings keep
 their initial value in local mode, so a test switch turns itself back on
-when SW2 goes to local. Pedal-Overdrive's SW1 mid-frequency switch
-(`set midf 750|1160|1800`) and its `match` are the example in
-`template/effect.cpp`. A `set` with a value that isn't one of the names replies
+when SW2 goes to local. The example in
+`template/effect.cpp` is a mid-frequency switch on SW1
+(`set midf 750|1160|1800`) and a level-matching test switch (`match`).
+A `set` with a value that isn't one of the names replies
 `err <name> takes <v1>|<v2>|…`.
 
 ## Design rules
@@ -73,9 +73,9 @@ when SW2 goes to local. Pedal-Overdrive's SW1 mid-frequency switch
 - **Handle commands in the main loop, never in the audio callback.**
 - **Settle before taking over.** Remote mode can't be entered during the
   first 250 audio callbacks (about 0.25 s) after reset. Before that, the pots
-  read 0 and the switches read open. On Pedal-Overdrive 00ff34e, with SW2
-  already on remote at power-up, the remote values started at 0 (all knobs
-  0, effect off). The wait fixed it (d2d645f, checked on hardware).
+  read 0 and the switches read open. Without the wait, and with
+  SW2 already on remote at power-up, the remote values started at 0 (all
+  knobs 0, effect off). The wait fixed it (checked on hardware, 2026-12-13).
 - **`set` waits until the value is in use**: `WaitApplied()` waits for two
   audio callbacks (up to 50 ms).
 - **Traffic on the Seed3 user LED.** It lights when a command arrives and
@@ -87,7 +87,7 @@ when SW2 goes to local. Pedal-Overdrive's SW1 mid-frequency switch
   wins until the pot moves) was tried first and replaced by the toggle,
   which is simpler to reason about on the bench.
 
-Measured on Pedal-Overdrive e64de6b: a `set` round trip takes about 3 ms;
+Measured 2026-12-13: a `set` round trip takes about 3 ms;
 `stream 50` gave 51 lines in 1 s.
 
 ## Other ways to control the pedal
@@ -116,10 +116,10 @@ Not built, kept for when USB isn't wanted:
 
 ## USB noise test
 
-Pedal-Overdrive, 2026-12-13. J3 noise in bypass, no input, compared with USB
+Measured 2026-12-13. J3 noise in bypass, no input, compared with USB
 cables unplugged and plugged. The first rounds used firmware without a USB
 stack (testing only the cable's ground and VBUS paths); the last rounds used
-e64de6b with the CDC port enumerated on J7. Laptop docked throughout. Each
+firmware with the CDC port enumerated on J7. Laptop docked throughout. Each
 figure is a single 82 ms capture; compare only within this table.
 
 | Condition | 20 Hz-20 kHz rms | 20-200 Hz rms | 61 Hz spur | 25-35 kHz rms | DC |

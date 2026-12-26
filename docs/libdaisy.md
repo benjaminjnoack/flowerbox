@@ -90,8 +90,8 @@ the receive callback (`src/usbd/usbd_cdc_if.c:415-422`), and on
 The default build runs from SRAM, with 480 KB for the program and 128 KB for
 variables and stack ([flashing.md](flashing.md#the-daisy-bootloader)). In a
 `BOOT_NONE` build the program runs from the 128 KB internal flash, and libDaisy is most of
-it. Measured on Pedal-Overdrive aeb46bc (87996-byte binary, 2026-12-12,
-before it had USB), with `arm-none-eabi-size`, `arm-none-eabi-nm` and the
+it. Measured on an overdrive without remote control (87996-byte binary,
+2026-12-12), with `arm-none-eabi-size`, `arm-none-eabi-nm` and the
 linker map (`build/<target>.map`):
 
 | Part | Flash |
@@ -114,7 +114,7 @@ MIDI handler's event queue, `FIFO<MidiEvent, 256>` (`src/hid/midi.h:255`).
 | flowerbox (passthrough + USB CDC remote control), 2026-12-13 | 99696 B | 76% |
 | flowerbox with settings in `core/` (`kSettings`, `UpdateUi`), 2026-12-14 | 101060 B | 77% |
 | flowerbox with the `cpu` command (DWT `CYCCNT` timing), 2026-12-15 | 101664 B | 78% |
-| Pedal-Overdrive d3c2255 (overdrive, EQ, level matching, remote control) | 106200 B | 81% |
+| An overdrive with EQ, level matching and remote control, 2026-12-13 | 106200 B | 81% |
 
 So an effect has roughly 27 KB of flash left for its own code and DaisySP.
 DaisySP modules are small (about 1 KB for five). Math calls such as `powf`

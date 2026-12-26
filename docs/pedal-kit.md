@@ -109,8 +109,7 @@ All from Pedal schematic p. 4 unless stated.
 
 ## Controls in firmware
 
-Found while building Pedal-Overdrive on libDaisy's Pedal class (libDaisy
-v9.0.0).
+Found while building on libDaisy's Pedal class (libDaisy v9.0.0).
 
 - **Knobs:** `hw.pot[n]` is VR(n+1), read 0..1 (`src/pedal_devkit.h:26`;
   checked against the template's printout, user, 2026-12-12). The
@@ -121,9 +120,8 @@ v9.0.0).
   the pin is pulled to GND (`src/hid/switch.cpp:13-16`, `40-41`). The
   template prints that as "R" (`src/pedal_devkit.cpp:73-76`). **Pressed =
   lever away from the USB-C ports** (user, 2026-12-13, for SW3). SW2 reads
-  the same way: remote mode worked with that sense on Pedal-Overdrive
-  00ff34e. Check a new toggle's direction with the person at the bench
-  before relying on it.
+  the same way: remote mode works with that sense (2026-12-13). Check a
+  new toggle's direction with the person at the bench before relying on it.
 - **ON-OFF-ON toggle SW1:** `Switch3` on D7/D8, commented "wired opposite
   from expected" (`src/pedal_devkit.cpp:8`). `POS_LEFT` = D7 low,
   `POS_RIGHT` = D8 low, centre = neither (`src/hid/switch3.h:12-16`, `29-35`);
@@ -134,16 +132,16 @@ v9.0.0).
 - **Controls read wrong for a moment after reset.** In the first audio
   callbacks, the pots read 0 and the switches read open until the ADC and
   debouncing settle. Firmware that latches control values at startup must
-  wait: Pedal-Overdrive 00ff34e copied them at once and got all knobs 0 and
-  the effect off. Waiting 250 callbacks (about 0.25 s) fixed it (d2d645f,
-  checked on hardware 2026-12-13). The exact settling time was not
+  wait: firmware that copied them at once got all knobs 0 and the effect
+  off. Waiting 250 callbacks (about 0.25 s) fixed it (checked on hardware
+  2026-12-13). The exact settling time was not
   measured. flowerbox's `core/main.cpp` waits 250 callbacks.
 - **Seed3 user LED:** `hw.seed.SetLed()` drives PC7, lit when high (Seed3 DS
   p. 37; libDaisy `src/daisy_seed.cpp:5-6`). It is free for status;
   flowerbox lights it while a remote command is handled.
 - **Footswitches and tactile buttons** are momentary: use `RisingEdge()` to
-  toggle a state. Footswitch 1 toggling bypass, with LED1, worked on the
-  first Pedal-Overdrive build (2026-12-12).
+  toggle a state. Footswitch 1 toggling bypass, with LED1, worked
+  (2026-12-12).
 
 ## As shipped (user observations, 2026-12-12)
 
@@ -177,8 +175,8 @@ J7 connected to a Linux laptop.
 ## On the bench
 
 Kit on the barrel jack, Analog Discovery 2 tone into J2, scope on J3
-([bench.md](bench.md) "Standard setup"). Firmware: Pedal-Overdrive in
-bypass (output = dry input), 2026-12-13.
+([bench.md](bench.md) "Standard setup"). Firmware in bypass
+(output = dry input), 2026-12-13.
 
 - **Bypass is unity gain:** 1 kHz at 150 mV peak passes J2 → J3 at +0.11 to
   +0.12 dB, with 0.07-0.08% THD. That THD is this setup's floor. With the
@@ -209,8 +207,8 @@ bypass (output = dry input), 2026-12-13.
 - **libDaisy's `FS_EXTERNAL` USB runs on J7.** A program calling
   `UsbHandle::Init(UsbHandle::FS_EXTERNAL)` enumerates on J7 as `0483:5740`
   "Electrosmith" / "Daisy Seed External", serial 386132703831 (the same
-  serial the Seed3's own port reports), as a CDC ACM port (Pedal-Overdrive
-  e64de6b, 2026-12-13).
+  serial the Seed3's own port reports), as a CDC ACM port
+  (2026-12-13).
 - **J7 needs RESET after a ROM DFU flash** (seen several times, 2026-12-13).
   While the Seed3 sits in the ROM bootloader, the laptop sees J7 as a
   low-speed device that doesn't answer ("device descriptor read/64, error
@@ -224,8 +222,8 @@ bypass (output = dry input), 2026-12-13.
 
 ## Effects tried on this kit
 
-Pedal-Overdrive (2026-12-12 to 2026-12-13): a soft-clip overdrive with
-level matching, tight/tone/mid EQ and a dry/wet mix. Played through a
+2026-12-12 to 2026-12-13 (user): a soft-clip overdrive with level
+matching, tight/tone/mid EQ and a dry/wet mix. Played through a
 Squier Stratocaster into an Orange Crush 35RT, and in a pedalboard after
 other BOSS pedals: no audible noise, no perceptible delay. Lessons that
 apply to any effect:

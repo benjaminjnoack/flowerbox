@@ -87,26 +87,27 @@ knob filters are tuned for ([libdaisy.md](libdaisy.md)).
 
 ## Quirks found by measurement
 
-Measured on the Pedal kit with Pedal-Overdrive (2026-12-13), using the
-method in [bench.md](bench.md).
+Measured on the Pedal kit with daisy-driver facb221 (2026-12-25) unless a
+line says otherwise, using the method in [bench.md](bench.md).
 
 ### Overdrive: most of `SetDrive`'s range is wasted
 
 `Overdrive::Process` is `SoftClip(pre_gain_ * in) * post_gain_`
 (`Source/Effects/overdrive.cpp:12-16`). `SoftClip` is `x(27 + x²)/(27 + 9x²)`,
 clamped to ±1 beyond ±3 (`Source/Utility/dsp.h:236-250`). `SetDrive(drive)`
-maps 0..1 to a pre-gain of -34 dB at 0.02, +0.9 dB at 0.3, +28.8 dB at 0.5,
-+56.5 dB at 0.8 and +69.7 dB at 1 (`overdrive.cpp:18-30`). At drive 0 the
+maps 0..1 to a pre-gain of -34 dB at 0.02, -1.3 dB at 0.3, +27.6 dB at 0.5,
++56.2 dB at 0.8 and +69.7 dB at 1 (`overdrive.cpp:18-30`). At drive 0 the
 pre-gain is 0, which gives silence.
 
 - The distortion depends only on pre-gain × input level. 1% THD sits at
-  about +1 dB of (pre-gain + input in dBV), and 30% at about +21 dB.
+  about +1 dB of (pre-gain + input in dBV), and 30% at about +22 dB.
 - So the knob does almost nothing below 0.3 and is saturated above about
-  0.8: clean to saturated takes only 0.13-0.23 of the travel.
+  0.8: clean to saturated takes only 0.14-0.23 of the travel (computed from
+  the two figures above for inputs from 1 V down to 20 mV; a sweep on
+  2026-12-13 agreed).
 - **What worked:** call `SoftClip(gain * in)` directly, with `gain` linear in
-  dB from 0 to +60 dB over the knob. Clean to saturated then takes 0.35 of
-  the travel at every input level. Played and kept (Pedal-Overdrive
-  19bcd91).
+  dB from 0 to +60 dB over the knob. Clean to saturated then takes about
+  0.35 of the travel at every input level.
 - `post_gain_` only compensates loudness. Drop it if a level follower
   comes after.
 
@@ -119,9 +120,9 @@ two one-pole power followers (`DaisySP-LGPL/Source/Dynamics/balance.cpp:18-56`).
   cutoff (`balance.cpp:7-16`); `SetCutoff()` stores a new value without
   recomputing them (`balance.h:40`).
 - **As level matching it works well.** Use the effect output as `sig` and the
-  dry guitar as `comp`. On Pedal-Overdrive the gain stayed within -0.63 to
-  +0.12 dB of bypass across all drive settings and inputs from 20 mV to 1 V,
-  and the user found it "really nice and predictable".
+  dry guitar as `comp`. The gain stayed within -0.73 to
+  0 dB of bypass across all drive settings and inputs from 20 mV to 1 V,
+  and it was "really nice and predictable" to play (user, 2026-12-13).
 - **It flattens measurements.** A single test tone always comes back at the
   input level, and a multitone whose envelope repeats near 10 Hz is
   gain-modulated. Give the firmware a test switch (`set match off`) that
@@ -133,7 +134,7 @@ two one-pole power followers (`DaisySP-LGPL/Source/Dynamics/balance.cpp:18-56`).
 First-order (6 dB/octave), from Csound's `atone`
 (`DaisySP-LGPL/Source/Filters/atone.cpp:19-31`). Its coefficient uses the
 formula that is exact for a one-pole low-pass, which only approximates the
-high-pass corner. Measured -3 dB points: 43 / 89 / 189 / 405 / 907 Hz for
+high-pass corner. Measured -3 dB points: 43 / 89 / 188 / 405 / 903 Hz for
 nominal 42 / 87 / 183 / 383 / 800 Hz. `Process(float &in)` and
 `SetFreq(float &freq)` take non-const references (`atone.h:33`, `:38`).
 
@@ -141,16 +142,16 @@ nominal 42 / 87 / 183 / 383 / 800 Hz. `Process(float &in)` and
 
 First-order, the same formula, exact here
 (`DaisySP-LGPL/Source/Filters/tone.cpp:20-33`). Measured corners landed on
-the nominal frequencies (798 Hz to 11.99 kHz), within 0.26 dB of the model.
+the nominal frequencies (795 Hz to 11.98 kHz), within 0.13 dB of the model.
 Being first order, it is gentle: at 800 Hz it is only -8.6 dB at 2 kHz, and
 at 12 kHz it is -2.4 dB at 10 kHz.
 
 ### No peaking EQ
 
-Pedal-Overdrive implemented the RBJ "Audio EQ Cookbook" peaking biquad
-itself (a class of about 35 lines in transposed direct form II). It measured
-within 0.12 dB of the model. Q 1.4 gives about one octave at half gain; at
-Q 0.7, three mid frequencies 0.63 octave apart overlapped heavily.
+The RBJ "Audio EQ Cookbook" peaking biquad fills the gap: a class of about
+35 lines in transposed direct form II. It measured within 0.07 dB of the
+model. Q 1.4 gives about one octave at half gain; at Q 0.7 (1.9 octaves),
+three mid frequencies 0.63 octave apart overlap heavily.
 
 ## Memory
 

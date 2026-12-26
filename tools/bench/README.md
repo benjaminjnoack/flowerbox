@@ -1,7 +1,6 @@
 # Bench tools
 
-Host-side scripts for measuring the pedal. They came from Pedal-Overdrive
-(2026-12-13), where they recorded every measurement in its `bench/`.
+Host-side scripts for measuring the pedal.
 
 | File | What it does |
 |------|--------------|

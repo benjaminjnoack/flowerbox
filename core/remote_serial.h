@@ -7,8 +7,6 @@
 // cable there added hum at J3 on the bench, one on J7 did not
 // (docs/remote-control.md, "USB noise test").
 //
-// Part of flowerbox, first used in Pedal-Overdrive (e64de6b, 2026-12-13).
-//
 // Nothing here blocks. Received bytes go into a ring buffer from the USB
 // interrupt; Poll() assembles lines in the main loop. Send() gives up after
 // a short timeout when no host is reading, so the main loop never stalls

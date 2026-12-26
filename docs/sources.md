@@ -15,7 +15,7 @@ before relying on a citation to it.
 | `libDaisy src/pedal_devkit.cpp:7` | A line in `lib/libDaisy` at the submodule commit (08087203) |
 | `DaisySP Source/Effects/overdrive.cpp:12-16` | A line in `lib/DaisySP` at 599511b (`DaisySP-LGPL/...` is the LGPL submodule) |
 | `DaisyExamples seed/DSP/tone/tone.cpp:22` | Daisy's example collection at 728e93d (not in this repository; <https://github.com/daisyaudio/DaisyExamples/tree/728e93d2fa213df4e2b74160fa02f0f146fede87>) |
-| "observed on Pedal-Overdrive e64de6b, 2026-12-13" | A dated observation on the bench, with the project and firmware commit it was made with. "user" means the person at the bench reported it |
+| "observed on flowerbox 37a28ca, 2026-12-13" | A dated observation on the bench, with the project and firmware commit it was made with. "user" means the person at the bench reported it. A date up to 2026-12-13 without a commit: made while bringing up the kit, before flowerbox's history begins; that firmware and its captures are not in this repository |
 
 libDaisy is firmware, not a schematic. Where it shows how the Seed3 is
 wired (no Seed3 schematic is published), the docs say "per libDaisy". A
@@ -87,7 +87,7 @@ the `libdwf.so` SDK `tools/bench/scope.py` uses) are documented at
 | DaisySP-LGPL | c89d380c62620d6fee9105c5035e081c9b7ea843 (submodule of DaisySP) | <https://github.com/Electro-smith/DaisySP-LGPL> | LGPL (`lib/DaisySP/DaisySP-LGPL/LICENSE`) |
 
 These are the commits Daisy's example collection DaisyExamples pins at
-728e93d, and the ones Pedal-Overdrive was built and measured with. libDaisy
+728e93d, and the ones everything here was built and measured with. libDaisy
 v9.0.0 is the first release with Seed3 support and the Pedal dev-kit class
 (`lib/libDaisy/CHANGELOG.md:16-19`).
 
@@ -99,5 +99,5 @@ comments, and rebuild and re-measure (CLAUDE.md).
 
 The summaries were written from the documents above, read in full or in
 part, between 2026-12-06 and 2026-12-13, while bringing up the Seed3 and
-building Pedal-Overdrive. Observations come from that project's bench
-records.
+the Pedal kit. Observations are dated; see "How citations are written" for
+what that says about their firmware.

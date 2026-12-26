@@ -4,8 +4,8 @@ The dated log of what was tried on hardware, oldest first: the firmware
 commit, what was tried and what happened, with links to the captures in
 [bench/](bench/MANIFEST.md).
 
-- 2026-12-13: flowerbox assembled from Pedal-Overdrive (d3c2255): its
-  remote-control design and bench tools, with the overdrive DSP removed.
+- 2026-12-13: flowerbox assembled: passthrough firmware with remote control,
+  bench tools and docs.
   `build/flowerbox.bin` 99696 bytes (76% of internal flash).
 - 2026-12-13: `tools/new-project.sh Pedal-Test` checked in a scratch
   directory: clone, submodules from GitHub, library build, venv and `make`
@@ -21,9 +21,9 @@ commit, what was tried and what happened, with links to the captures in
 - 2026-12-13 21:10, 1 kHz 150 mV into J2, J3 measured with fx off and fx
   on (set over J7, J7 connected): both gain +0.12 dB, THD 0.10% / 0.09%
   (H2-H5 at -66 to -74 dBc), peaks +153/-153 mV, DC +10 mV. Identical
-  within the setup's floor, and the same gain as Pedal-Overdrive's bypass
-  (+0.11 to +0.12 dB, THD 0.07-0.08%). The DC offset at J3 has fallen
-  further, from +40 to +57 mV earlier the same day.
+  within the setup's floor, and the same gain as bypass measured
+  earlier the same day (+0.11 to +0.12 dB, THD 0.07-0.08%). The DC offset
+  at J3 has fallen further, from +40 to +57 mV earlier the same day.
   [`bench/2026-12-13-2110-j3-fx-off-1khz-150mv.csv`](bench/2026-12-13-2110-j3-fx-off-1khz-150mv.csv)
   ([plot](bench/2026-12-13-2110-j3-fx-off-1khz-150mv.png)),
   [`bench/2026-12-13-2110-j3-fx-on-1khz-150mv.csv`](bench/2026-12-13-2110-j3-fx-on-1khz-150mv.csv)
