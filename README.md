@@ -2,11 +2,15 @@
 
 # flowerbox
 
-The shared base of Daisy Seed3 Pedal dev kit projects. Each pedal is its
+The shared base of pedal projects for the Daisy
+[Seed3](https://daisy.audio/products/seed3) in the
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal). Each pedal is its
 own repository with flowerbox as its `flowerbox/` submodule
 ([NEW-PROJECT.md](NEW-PROJECT.md)): it writes only its effect
 (`effect.cpp`) and gets firmware that builds and flashes, a remote-control
-port that test scripts can drive, AD2 bench tools, and the hardware
+port that test scripts can drive, bench tools for the
+[Analog Discovery 2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/)
+(AD2), and the hardware
 knowledge to go with it ([docs/](docs/README.md)). A pedal moves to a newer
 flowerbox with `flowerbox/tools/update.sh`.
 

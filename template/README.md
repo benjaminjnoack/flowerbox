@@ -1,6 +1,8 @@
 # @NAME@
 
-A Daisy Seed3 Pedal dev kit effect on flowerbox, started from flowerbox
+An effect for the Daisy
+[Seed3](https://daisy.audio/products/seed3) in the
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal) on flowerbox, started from flowerbox
 @FLOWERBOX_REV@ on @DATE@. What it does: (to be written).
 
 ## Controls
