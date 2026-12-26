@@ -210,6 +210,12 @@ Kit on the barrel jack, Analog Discovery 2 tone into J2, scope on J3
 - **Noise at J3, bypass, no input:** 139-154 µV rms in 20 Hz-20 kHz, against
   an AD2 floor of 102 µV rms, so the pedal adds roughly 100 µV rms. Above
   audio: about 1.4 mV rms at 250-290 kHz, source unknown, inaudible.
+- **Processor load leaves a line on J3 at the audio block rate.** With
+  48-sample blocks and a loop burning 45% of each block it is 35 µV peak at
+  1 kHz; with 96 samples 17 µV at 500 Hz, with 24 samples 23 µV at 2 kHz. At
+  0.5% load it is lost in the noise. Audio code was a plain bypass each time
+  (`bench/2026-12-26-1758-j3-block-rate-line-vs-load.*`). The path from the
+  processor to J3 is not known.
 - **A cable on the Seed3's own USB-C adds hum**, even with firmware that has
   no USB stack: 20-200 Hz noise about doubles and the 61 Hz line rises about
   8 dB. A cable on J7 to such firmware adds nothing measurable. Through an

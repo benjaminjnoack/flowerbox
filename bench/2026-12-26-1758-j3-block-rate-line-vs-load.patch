@@ -1,0 +1,55 @@
+--- a/core/main.cpp
++++ b/core/main.cpp
+@@ -241,6 +241,9 @@
+ int main(void)
+ {
+     hw.Init(); // Seed3 at 480 MHz, audio 48 kHz, 48-sample blocks
++#ifdef BLOCK
++    hw.seed.SetAudioBlockSize(BLOCK);
++#endif
+     InitSettings();
+     effect::Init(hw.seed.AudioSampleRate());
+     EnableCycleCounter();
+--- a/template/effect.cpp
++++ b/template/effect.cpp
+@@ -3,6 +3,11 @@
+ // to adapt the DaisySP demos to mono guitar). The interface is
+ // flowerbox/core/effect.h; nothing here may block.
+ #include "effect.h"
++#include "pedal_devkit.h"
++#ifndef BLOCK
++#define BLOCK 48
++#endif
++static volatile float sink;
+ 
+ namespace effect
+ {
+@@ -31,7 +36,14 @@
+ 
+ void SetParams(const Params& p)
+ {
+-    (void)p; // knobs are read and reported, but not used yet
++    // DIAGNOSTIC: burn VR1 * 90% of each audio block; audio is untouched
++    static float buf[1024];
++    const uint32_t t0 = DWT->CYCCNT;
++    const uint32_t n  = (uint32_t)(p.knob[0] * 0.9f * BLOCK * 10000.0f);
++    float a = 0.1f; unsigned i = 0;
++    while(DWT->CYCCNT - t0 < n)
++    { a = a * 0.999f + buf[i & 1023] * 0.5f; buf[(i * 7) & 1023] = a; i++; }
++    sink = a;
+ }
+ 
+ float Process(float in)
+--- a/Makefile
++++ b/Makefile
+@@ -2,8 +2,9 @@
+ # passthrough) on core/, as the "flowerbox" firmware. This is what flowerbox
+ # flashes and measures to check core/ on hardware. A pedal's Makefile is
+ # template/Makefile.
+-TARGET        = flowerbox
++TARGET = fbdiag$(BLK)
+ FLOWERBOX_DIR = .
+ PEDAL_DIR     = template
+ 
+ include pedal.mk
++C_DEFS += -DBLOCK=$(BLK)

@@ -121,12 +121,15 @@ flash instead, which replaces the bootloader. Full steps:
   alone in front of the amp, nor with a BOSS pedal in the same loop. No
   other firmware was tried and nothing was measured. Still there on
   2026-12-26 with verb-garden in the amp's loop (user); not measured.
-  1. **Identify the root cause.** Unproven hypothesis: the processor's
-     bursts of work, one per 48-sample block (1 kHz), reach the audio
-     through the ground loop formed by the send and return cables. Tests:
-     lift the sleeve of one loop cable (never the amp's mains earth);
-     change the block size and listen for the pitch to follow (96 samples:
-     500 Hz, 24: 2 kHz); measure the tone's frequency and level.
+  1. **Identify the root cause.** On the bench (2026-12-26, `STATUS.md`)
+     the processor's bursts of work, one per audio block, do put a line on
+     J3 at the block rate: 1 kHz for 48 samples, 500 Hz (and 1500) for 96,
+     2 kHz for 24. It appears under load and vanishes in the noise at 0.5%.
+     It is tiny there (35 µV peak at 45% load). Unproven: that this is the
+     tone heard in the loop, made louder by the ground loop formed by the
+     send and return cables. Tests: lift the sleeve of one loop cable (never
+     the amp's mains earth); measure the tone's frequency and level in the
+     loop.
   2. **See whether our program causes it:** try flowerbox's passthrough in
      the same loop. It loads the processor about 0.5% against verb-garden's
      43%. **NEVER use the factory program for this:** it plays its own

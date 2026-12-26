@@ -205,3 +205,29 @@ commit, what was tried and what happened, with links to the captures in
   Left on the board: verb-garden 72e1674.
   [`bench/2026-12-25-1457-test-results.csv`](bench/2026-12-25-1457-test-results.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-26 17:55-18:00: **safety check before the amp's FX loop, and a
+  first look at its 1 kHz tone.** Standard setup, J7 connected, no amp.
+  - 24a889f flashed over J7. `make test`: 26 passed; again after the
+    experiment below, `test-only`: 25 passed, 1 skipped (needs a fresh start).
+  - No input: within 1.4 mV peak in the captures, fx on or off, and 1.5 mV
+    while fx and the knobs were switched for 5 s. 150 mV in gives 154 mV peak
+    out, 700 mV gives 716 mV: unity, fx on or off.
+  - **Line at the audio block rate.** Before the flash, verb-garden 84c55e0 in
+    bypass (49% load) had a small excess at 1 kHz, about 30 µV peak; the
+    passthrough (0.5%) had none above 6 µV. Builds of the passthrough with a
+    busy loop and other block sizes then moved the line with the block rate:
+    48 samples 1 kHz (35 µV at 45% load), 96 samples 500 Hz and 1500 Hz, 24
+    samples 2 kHz. No line at low load in any of them, J7 connected
+    throughout, so it isn't the USB frame rate.
+  - One flash of a diagnostic build came up with garbled USB names, as
+    verb-garden saw the same day; the firmware answered on `/dev/ttyACM0`.
+  Not checked: the amp's loop itself, J5, power on and off, local mode (SW2),
+  J7 unplugged. Left on the board: 24a889f.
+  [tests](bench/2026-12-26-1756-test-results.csv),
+  [no input, fx off](bench/2026-12-26-1800-j3-fx-off-no-input.png),
+  [fx on](bench/2026-12-26-1800-j3-fx-on-no-input.png),
+  [150 mV, fx off](bench/2026-12-26-1800-j3-fx-off-1khz-150mv.png),
+  [fx on](bench/2026-12-26-1800-j3-fx-on-1khz-150mv.png),
+  [700 mV](bench/2026-12-26-1800-j3-fx-on-1khz-700mv.png),
+  [block-rate line](bench/2026-12-26-1758-j3-block-rate-line-vs-load.png),
+  [manifest](bench/MANIFEST.md).
