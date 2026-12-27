@@ -359,3 +359,9 @@ commit, what was tried and what happened, with links to the captures in
   gone** with its work spread over the block (`effect::SpreadWork()`; f0a4593,
   the last build flashed). So bursts of SDRAM work were the cause there too.
   Details in its `STATUS.md`.
+- 2026-12-27 07:50: **`id` reports flowerbox's version too**, 22e0cf3, flashed
+  over J7. Standard setup, no amp. `make test`: 26 passed, the same figures as
+  bd8b399 (bypass +0.19 dB, noise 0.21 mV rms, load 0.47%). `id` ends with
+  `flowerbox=22e0cf3`; there was no version tag yet.
+  [`bench/2026-12-27-0750-test-results.csv`](bench/2026-12-27-0750-test-results.csv),
+  [manifest](bench/MANIFEST.md).
