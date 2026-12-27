@@ -78,6 +78,11 @@ The Analog Discovery 2 itself and Digilent WaveForms 3.25.1 (which installs
 the `libdwf.so` SDK `tools/bench/scope.py` uses) are documented at
 <https://digilent.com/reference/test-and-measurement/analog-discovery-2/start>.
 
+The Daisy Community Garden (<https://bell.daisy.audio/garden>) has no
+published upload documentation that we know of. What
+[releasing.md](releasing.md) says about it comes from its release notes and
+page code, version 0.3.0 of 2026-11-27, read on 2026-12-27 (not hashed).
+
 ## Libraries (git submodules in `lib/`)
 
 | Library | Commit | Upstream | Licence |

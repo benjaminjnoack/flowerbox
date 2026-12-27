@@ -3,7 +3,19 @@
 Newest first. Each entry: the flowerbox commit (or the date, until it has
 one), what changed, and what a pedal does about it. `tools/update.sh`
 prints entries that arrive with an update. Changes that need nothing from
-a pedal aren't listed: see `git log`.
+a pedal aren't listed: see [CHANGELOG.md](CHANGELOG.md) and `git log`.
+
+- 2026-12-27 (v0.1.0): **Versions and releases** (`docs/releasing.md`). To
+  release a pedal made before this, copy
+  `flowerbox/template/.github/workflows/release.yml` to the same path in the
+  pedal and `flowerbox/template/CHANGELOG.md` to its top. The `id` reply now
+  ends with `flowerbox=<version>`. Also change flowerbox's URL in the
+  pedal's `.gitmodules` to
+  `https://github.com/benjaminjnoack/flowerbox.git` if it is
+  `git@github.com:…`: with that, only people with an SSH key on GitHub can
+  clone the pedal. Then run `git submodule sync flowerbox`, and to keep
+  pushing over SSH, `git -C flowerbox remote set-url --push origin
+  git@github.com:benjaminjnoack/flowerbox.git`.
 
 - 2026-12-25: **Bench tests: `make test`** (and `make flash`,
   `make test-only`; `docs/testing.md`). After updating, run

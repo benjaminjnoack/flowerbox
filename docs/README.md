@@ -25,6 +25,7 @@ the pedal's own.
 | [AD2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/) setup, capture policy, floors, what `scope.py` reports, frequency response | [bench.md](bench.md) |
 | A 1 kHz tone in an amp's FX loop: the cause, how it was found, what to do | [fx-loop-tone.md](fx-loop-tone.md) |
 | Running and writing the bench tests (`make test`); what they don't cover | [testing.md](testing.md) |
+| Versions, making a release, the Community Garden | [releasing.md](releasing.md) |
 | Where sources disagree, and what isn't known | [errata.md](errata.md) |
 | Document revisions, URLs, hashes; library commits; how citations are written | [sources.md](sources.md) |
 | The README banner picture: style, how to draw one for a pedal | [banners.md](banners.md) |

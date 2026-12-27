@@ -61,7 +61,7 @@ onwards, many times.
 6. **Unplug the Seed3's USB-C** before playing or measuring: a cable there
    adds hum at the output.
 7. Check what's running: `.venv/bin/python tools/bench/pedal_remote.py id`
-   prints `id <TARGET> <git describe> built <date time> app=flash`. A `-dirty` suffix
+   prints `id <TARGET> <git describe> built <date time> app=flash flowerbox=<git describe>`. A `-dirty` suffix
    means the build had uncommitted changes.
 
 Each flash replaces the previous program. The first ROM DFU flash on a kit
@@ -127,8 +127,20 @@ that is in the ROM's DFU. By hand:
    /0x08000000/...`.
 3. `make program-dfu` (about 2 s; add `APP_TYPE=BOOT_QSPI` for a QSPI build). It may or may not end
    with `Error 74`; "File downloaded successfully" is what counts.
-4. The program starts by itself and J7 comes back without RESET. `id` ends
-   with `app=sram` or `app=qspi`.
+4. The program starts by itself and J7 comes back without RESET. `id` says
+   `app=sram` or `app=qspi`.
+
+### Flash a released .bin
+
+A `.bin` from a GitHub release ([releasing.md](releasing.md)) needs no
+toolchain, only `dfu-util` and the Daisy Bootloader. Disconnect the amp, get
+into the bootloader (step 1 above), then:
+
+```sh
+dfu-util -a 0 -s 0x90040000:leave -d ,0483:df11 -D <name>-seed3-pedal.bin
+```
+
+It is the command `make program-dfu` runs (libDaisy `core/Makefile:349`).
 
 To go back to internal flash, enter the ROM's DFU and flash with
 `APP_TYPE=BOOT_NONE`. That replaces the bootloader; the program in QSPI stays

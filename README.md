@@ -42,7 +42,7 @@ sets the knobs and SW3; the hardware is ignored until SW2 goes back.
 
 | Command | Effect |
 |---------|--------|
-| `id` | Project name, firmware revision (`git describe`) and build time |
+| `id` | Project name, version, build time and flowerbox's version |
 | `mode` | `mode remote` or `mode local` (SW2) |
 | `get` | One `state` line: mode, values in effect, physical readings |
 | `set <vr1…vr6> <0..1>` | Set a knob (remote mode only) |
@@ -58,6 +58,13 @@ sets the knobs and SW3; the hardware is ignored until SW2 goes back.
 
 Details and the convention every project keeps to:
 [docs/remote-control.md](docs/remote-control.md).
+
+## Download
+
+[Releases](https://github.com/benjaminjnoack/flowerbox/releases) have the
+passthrough as a `.bin` to flash, with the steps. Pedals built on flowerbox
+have their own. How versions and releases work:
+[docs/releasing.md](docs/releasing.md).
 
 ## Build and flash
 
@@ -87,12 +94,14 @@ flash instead, which replaces the bootloader. Full steps:
 | `core/version.cpp` | Build id for `id` |
 | `pedal.mk` | Build rules a pedal's `Makefile` includes |
 | `Makefile` | flowerbox's own build: `template/` as the "flowerbox" firmware |
-| `template/` | A new pedal's files: passthrough `effect.cpp`, `Makefile`, README, `STATUS.md`, `CLAUDE.md`, `LICENSE` |
+| `template/` | A new pedal's files: passthrough `effect.cpp`, `Makefile`, README, `STATUS.md`, `CHANGELOG.md`, `CLAUDE.md`, `LICENSE`, the release workflow |
+| `CHANGELOG.md` | What changed in each version |
 | `CHANGES.md` | What a pedal must do after moving to a newer flowerbox |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `lib/` | libDaisy v9.0.0 and DaisySP 599511b (git submodules) |
 | `docs/` | Hardware and workflow knowledge, with sources |
 | `tools/setup.sh`, `tools/new-project.sh`, `tools/update.sh` | Setup; a new pedal; moving a pedal to a newer flowerbox |
+| `tools/release.sh`, `.github/workflows/` | Releases ([docs/releasing.md](docs/releasing.md)) |
 | `tools/bench/` | `scope.py` (Analog Discovery 2), `pedal_remote.py`, `flash.py`, and the test harness with the tests every pedal shares |
 | `tests/` | flowerbox's own bench tests, of the passthrough ([docs/testing.md](docs/testing.md)) |
 | `bench/` | flowerbox's own captures and `MANIFEST.md` |

@@ -29,6 +29,11 @@ Over USB serial on the kit's J7, SW2 on remote. Commands: `id`, `mode`,
 .venv/bin/python flowerbox/tools/bench/pedal_remote.py get
 ```
 
+## Versions
+
+[CHANGELOG.md](CHANGELOG.md). How to make a release:
+[flowerbox/docs/releasing.md](flowerbox/docs/releasing.md).
+
 ## Build and flash
 
 ```sh

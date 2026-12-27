@@ -1,0 +1,36 @@
+# Builds the firmware on a clean machine. A pushed version tag (vX.Y.Z, made
+# by `make release`) becomes a draft GitHub release; started by hand, it only
+# keeps the files with the run. The work is in flowerbox's tools/release.sh:
+# flowerbox/docs/releasing.md.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04 # its gcc-arm-none-eabi is 13.2.1, as docs/flashing.md
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0 # git describe needs the tags
+      - name: Install the Arm toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends \
+            gcc-arm-none-eabi binutils-arm-none-eabi \
+            libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Build and draft the release
+        run: flowerbox/tools/release.sh ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: build/dist/

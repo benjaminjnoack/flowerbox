@@ -65,11 +65,16 @@ build:
 	mkdir -p $@
 endif
 
-# Build identification for the "id" command (core/version.cpp): the
-# revision of the repository make runs in (the pedal's, which pins
-# flowerbox's). Rebuilt every time so it is never stale.
-GIT_REV := $(shell git describe --always --dirty 2>/dev/null || echo unknown)
-$(BUILD_DIR)/version.o: CPPFLAGS += -DGIT_REV=\"$(GIT_REV)\" -DPROJECT_NAME=\"$(TARGET)\" -DAPP_NAME=\"$(APP_NAME)\"
+# Build identification for the "id" command (core/version.cpp): the version
+# of the repository make runs in, and of flowerbox. Versions are git tags,
+# vX.Y.Z (docs/releasing.md): v1.0.0 for a release, v1.0.0-3-gabc1234 three
+# commits later, the bare commit before the first. --tags also takes
+# lightweight tags, which is what GitHub's checkout can leave of ours.
+# Rebuilt every time so it is never stale.
+DESCRIBE       = describe --tags --match 'v[0-9]*' --always --dirty
+GIT_REV       := $(shell git $(DESCRIBE) 2>/dev/null || echo unknown)
+FLOWERBOX_REV := $(shell git -C $(FLOWERBOX_DIR) $(DESCRIBE) 2>/dev/null || echo unknown)
+$(BUILD_DIR)/version.o: CPPFLAGS += -DGIT_REV=\"$(GIT_REV)\" -DFLOWERBOX_REV=\"$(FLOWERBOX_REV)\" -DPROJECT_NAME=\"$(TARGET)\" -DAPP_NAME=\"$(APP_NAME)\"
 $(BUILD_DIR)/version.o: FORCE
 .PHONY: FORCE libs
 FORCE:
@@ -119,3 +124,22 @@ test: check-pytest flash
 endif
 test-only: check-pytest
 	@$(RUN_TESTS) $(if $(ANY),--any-firmware)
+
+# Releases (docs/releasing.md):
+#   make dist                         the files of a release, in build/dist/
+#   make release VERSION=1.0.0        tag this commit and push the tag;
+#                                     GitHub Actions then drafts the release
+#   make release-check VERSION=1.0.0  flash the draft's own .bin and run the
+#                                     bench tests on it
+RELEASE_SH = $(FLOWERBOX_DIR)/tools/release.sh
+
+.PHONY: dist release release-check
+dist: all
+	@$(RELEASE_SH) dist $(BUILD_DIR)/$(TARGET).bin $(TARGET) $(GIT_REV) $(if $(filter 1,$(USE_DAISYSP_LGPL)),lgpl)
+
+release:
+	@$(RELEASE_SH) tag "$(VERSION)"
+
+release-check: check-pytest
+	@$(RELEASE_SH) check "$(VERSION)" $(TARGET) $(PYTHON)
+	@$(RUN_TESTS) --flashed

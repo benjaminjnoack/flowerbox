@@ -83,7 +83,7 @@ def main():
     if "File downloaded successfully" not in r.stdout:
         sys.exit(r.stdout + "\nflash: the download did not complete")
     line = wait_for("the new firmware on J7", read_id, 15)
-    # id <project> <rev> built <date time> app=<where>
+    # id <project> <rev> built <date time> app=<where> flowerbox=<rev>
     head, _, tail = line.partition(" built ")
     built = tail.partition(" app=")[0]
     if head.split()[1] != a.target or not built or built.encode() not in a.bin.read_bytes():

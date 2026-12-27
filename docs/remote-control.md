@@ -30,7 +30,7 @@ Implemented in `core/remote_commands.cpp`.
 
 | Command | Reply | Notes |
 |---------|-------|-------|
-| `id` | `id <project> <git describe> built <date time> app=flash\|sram\|qspi` | `<project>` is the Makefile's `TARGET`; `app` is where the program runs (`APP_TYPE`, [flashing.md](flashing.md#the-daisy-bootloader)). `scope.py` puts it in the manifest's firmware column |
+| `id` | `id <project> <version> built <date time> app=flash\|sram\|qspi flowerbox=<version>` | `<project>` is the Makefile's `TARGET`; the versions are `git describe`'s, e.g. `v1.0.0` ([releasing.md](releasing.md#versions)); `app` is where the program runs (`APP_TYPE`, [flashing.md](flashing.md#the-daisy-bootloader)). `scope.py` puts it in the manifest's firmware column |
 | `mode` | `mode remote` / `mode local` | SW2 |
 | `get` | `state t=<ms> mode=… fx=on\|off <setting>=<value> … <knob>=<value> … \| phys fx=… <setting>=… knobs=…` | Values in effect before the `\|`, as `name=value`, then the physical readings. `pedal_remote.py` parses the part before `\|` |
 | `set <knob> <0..1>` | `ok <knob>=<value>` or `err …` | Remote mode only. Knob names come from `effect.cpp` (`vr1`…`vr6` in flowerbox), on the knob's own 0..1 scale. The reply comes after the audio callback has run twice with the new value, so a measurement that follows sees it |

@@ -1,7 +1,8 @@
 // Remote-control commands (one per line, words separated by spaces):
 //
-//   id                     project name, firmware revision, build time and
-//                          where it runs (app=flash|sram|qspi)
+//   id                     project name, version (git describe), build
+//                          time, where it runs (app=flash|sram|qspi) and
+//                          flowerbox's version (flowerbox=)
 //   mode                   "mode remote" or "mode local" (SW2)
 //   get                    one "state" line: mode, values in effect and
 //                          the physical controls
@@ -36,6 +37,7 @@ using namespace daisy;
 
 extern const char* const kProjectName;
 extern const char* const kGitRev;
+extern const char* const kFlowerboxRev;
 extern const char* const kBuildTime;
 extern const char* const kAppName;
 
@@ -367,10 +369,10 @@ void HandleCommand(char* line)
     }
     else if(strcmp(cmd, "id") == 0)
     {
-        char reply[128];
-        snprintf(reply, sizeof reply, "id %s %s built %s app=%s", kProjectName,
-                 kGitRev, kBuildTime, kAppName);
-        remote::SendLine(reply);
+        Line l;
+        l << "id " << kProjectName << " " << kGitRev << " built " << kBuildTime
+          << " app=" << kAppName << " flowerbox=" << kFlowerboxRev;
+        remote::SendLine(l.buf);
     }
     else if(strcmp(cmd, "bootloader") == 0)
         EnterBootloader();

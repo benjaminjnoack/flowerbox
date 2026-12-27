@@ -12,7 +12,8 @@ from pedal_test import values
 
 
 def test_id(pedal):
-    assert re.fullmatch(r"id \S+ \S+ built \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d app=(flash|sram|qspi)",
+    assert re.fullmatch(r"id \S+ \S+ built \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d app=(flash|sram|qspi)"
+                        r" flowerbox=\S+",
                         pedal.id())
 
 
