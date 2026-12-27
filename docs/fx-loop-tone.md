@@ -89,8 +89,7 @@ audio from between 47 and 51% of the block at 2 samples, 71 and 75% at 4, and
 82 and 87% at 6. The probable reason is that the codec's transmitter fetches
 ahead of the callback; not checked. verb-garden averages 50% but single
 4-sample blocks took up to 72%, so 4 (12 kHz) worked with no margin, and 6
-would leave a rhythm at 8 kHz. The attempt is on the local branches
-`small-blocks`, in both repositories.
+would leave a rhythm at 8 kHz. The attempt's code was not kept.
 
 ## Not known
 
