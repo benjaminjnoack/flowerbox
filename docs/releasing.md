@@ -70,14 +70,16 @@ makes the same files locally, in `build/dist/`. Internal-flash builds
 <https://bell.daisy.audio/garden> takes the `.bin` from the GitHub release.
 Upload it there by hand, signed in:
 
-| Field | Value |
+| Field on "Edit project" | Value |
 |-------|-------|
-| Firmware | The release's `.bin`, unchanged |
-| Where it runs | Daisy bootloader. The garden reads it from the file |
-| Bootloader | **v6.4 (external)**, with the 2 s timeout: the one that uses the kit's J7 |
-| Version | The same number, `1.0.0` |
-| What's new | The `CHANGELOG.md` section |
+| Description | The project's `garden/description.md` |
+| Files | The release's `.bin`, unchanged |
+| Firmware | The same file |
+| Flashed to | Daisy bootloader |
+| Bootloader | **Daisy bootloader v6.4 · external USB pins · 2 s wait**: the one that uses the kit's J7. The form offers "USB · 2 s wait (default)" first, which uses the Seed3's own USB-C |
+| Version, what's new (if asked) | The same number, `1.0.0`, and its `CHANGELOG.md` section |
 
-This comes from the garden's release notes and page code, read on 2026-12-27
-([sources.md](sources.md)). Not tried yet: the upload, and the garden's
-"Flash to Daisy" button.
+The names down to Bootloader are from the form itself (user's screenshots,
+2026-12-27); the last row is from the garden's release notes and page code
+([sources.md](sources.md)). Not tried yet: the garden's "Flash to Daisy"
+button.
