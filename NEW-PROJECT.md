@@ -23,10 +23,10 @@ The script:
 
 - makes `../<Name>` a new git repository with the files of `template/`: a
   `Makefile` (`TARGET = <Name>`, includes `flowerbox/pedal.mk`), the
-  passthrough `effect.cpp`, a README, a `LICENSE` (MIT), a `CLAUDE.md` that imports
-  flowerbox's, starting `tests/`, `.gitignore` and an empty `bench/MANIFEST.md`;
+  passthrough `effect.cpp`, a README, a `CHANGELOG.md`, a `LICENSE` (MIT), the
+  GitHub release workflow, a `CLAUDE.md` that imports flowerbox's, starting `tests/`, `.gitignore` and an empty `bench/MANIFEST.md`;
 - adds this flowerbox, at its current commit, as the submodule
-  `flowerbox/` (URL: flowerbox's origin), and commits;
+  `flowerbox/` (URL: flowerbox's origin, over https), and commits;
 - runs `flowerbox/tools/setup.sh` (libDaisy and DaisySP from GitHub,
   library build, bench venv) and `make`.
 
@@ -101,7 +101,12 @@ S=flowerbox/tools/bench
 
 Commit the captures with their manifest rows and link them from `STATUS.md`.
 
-## 6. Bring general findings back, take updates in
+## 6. Release it
+
+When the user is happy with it, `1.0.0`:
+[docs/releasing.md](docs/releasing.md).
+
+## 7. Bring general findings back, take updates in
 
 Anything that would help the next pedal (a kit behaviour, a DaisySP quirk,
 a tool fix) goes into flowerbox from the pedal's `flowerbox/` submodule, as
