@@ -5,8 +5,8 @@ per audio block can put a loud tone at the block rate, 1 kHz by default,
 into an amp's FX loop, even in bypass. The same SDRAM work spread evenly over
 the block is almost silent. Found on 2026-12-26 with the passthrough and an
 artificial load. How the noise gets into the loop's audio is not known.
-Pedals can now spread their work (`effect::SpreadWork()`); it works on the
-bench and is still to be heard in the loop.
+Pedals can now spread their work (`effect::SpreadWork()`), which removed the
+tone from verb-garden.
 
 ## What was heard
 
@@ -77,7 +77,7 @@ own dangerously loud tone
   a timer, evenly over the block, as step 4's last row did. It adds 1 ms of
   delay. Check `late=0` in the `cpu` reply; `make test` does. On the bench it
   removed verb-garden's line at 1 kHz (0f5593c, 2026-12-26, its `STATUS.md`).
-  **Not yet listened to in the loop.**
+  In the amp's FX loop the tone was gone (user, 2026-12-26).
 - Keeping the busiest buffers in internal memory should help too. Not tried.
 
 ## Smaller audio blocks don't work
@@ -94,9 +94,6 @@ would leave a rhythm at 8 kHz. The attempt is on the local branches
 
 ## Not known
 
-- **That verb-garden's tone is this one.** It fits (SDRAM work in bursts, in
-  bypass too), but verb-garden itself hasn't been changed and tried again,
-  and nobody compared the two tones side by side.
 - **The path into the audio.** The best guess is the ground loop formed by
   the send and return cables, which would explain why the bench barely shows
   it. A test: lift the sleeve at one end of one loop cable, with the amp off

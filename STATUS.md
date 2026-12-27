@@ -355,3 +355,7 @@ commit, what was tried and what happened, with links to the captures in
   [passthrough, spread-work](bench/2026-12-26-1931-test-results.csv),
   [passthrough, small blocks](bench/2026-12-26-1918-test-results.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-26, by 20:26, user, in the amp's FX loop: **verb-garden's tone is
+  gone** with its work spread over the block (`effect::SpreadWork()`; f0a4593,
+  the last build flashed). So bursts of SDRAM work were the cause there too.
+  Details in its `STATUS.md`.
