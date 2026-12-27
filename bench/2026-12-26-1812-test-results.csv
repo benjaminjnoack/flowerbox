@@ -1,0 +1,36 @@
+test,outcome,quantity,value,lo,hi
+test_bypass.py::test_bypass_tone,passed,gain_db,0.19753,0.05,0.35
+test_bypass.py::test_bypass_tone,passed,thd_pct,0.067596,0,0.15
+test_bypass.py::test_bypass_ignores_the_knobs,passed,gain_change_db,-0.0018108,-0.03,0.03
+test_bypass.py::test_bypass_is_quiet,passed,noise_mv_rms,0.20952,0,0.6
+test_bypass.py::test_bypass_is_quiet,passed,dc_mv,-4.4794,-100,100
+test_remote.py::test_id,passed,,,,
+test_remote.py::test_help_lists_the_controls,passed,,,,
+test_remote.py::test_state_is_complete,passed,,,,
+test_remote.py::test_start_copies_the_hardware,passed,,,,
+test_remote.py::test_every_control_can_be_set,passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob} 1.5],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob} -0.1],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob} abc],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob}],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set fx maybe],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set nonsense 1],passed,,,,
+test_remote.py::test_bad_commands_are_refused[nonsense],passed,,,,
+test_remote.py::test_bad_commands_are_refused[cpu foo],passed,,,,
+test_remote.py::test_bad_commands_are_refused[stream 101],passed,,,,
+test_remote.py::test_bad_commands_are_refused[command9],passed,,,,
+test_remote.py::test_bad_setting_values_are_refused,passed,,,,
+test_remote.py::test_stream,passed,lines_per_s,51,45,55
+test_remote.py::test_audio_callback_keeps_up,passed,period_cycles,4.7982e+05,479000,481000
+test_remote.py::test_audio_callback_keeps_up,passed,peak_load_pct,40.515,0,90
+test_passthrough.py::test_effect_matches_bypass,passed,gain_db,0.19986,0.05,0.35
+test_passthrough.py::test_effect_matches_bypass,passed,thd_pct,0.078544,0,0.15
+test_passthrough.py::test_effect_matches_bypass,passed,on_minus_off_db,0.0023422,-0.03,0.03
+test_passthrough.py::test_response_is_flat,passed,lowest_db,-0.025163,-0.1,0.1
+test_passthrough.py::test_response_is_flat,passed,highest_db,0.044226,-0.1,0.1
+test_passthrough.py::test_gain_does_not_depend_on_level,passed,spread_db,0.0041571,0,0.05
+test_passthrough.py::test_knobs_do_nothing,passed,largest_change_db,0.0049197,0,0.03
+test_passthrough.py::test_vr1_sets_the_load_with_the_effect_on,passed,load_pct_on_0,0.468,0,1
+test_passthrough.py::test_vr1_sets_the_load_with_the_effect_on,passed,load_pct_on_0.5,40.486,38,43
+test_passthrough.py::test_vr1_sets_the_load_with_the_effect_on,passed,load_pct_on_1,80.504,78,83
+test_passthrough.py::test_vr1_sets_the_load_with_the_effect_on,passed,load_pct_off_1,0.471,0,1

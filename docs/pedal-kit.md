@@ -215,7 +215,8 @@ Kit on the barrel jack, Analog Discovery 2 tone into J2, scope on J3
   1 kHz; with 96 samples 17 µV at 500 Hz, with 24 samples 23 µV at 2 kHz. At
   0.5% load it is lost in the noise. Audio code was a plain bypass each time
   (`bench/2026-12-26-1758-j3-block-rate-line-vs-load.*`). The path from the
-  processor to J3 is not known.
+  processor to J3 is not known. In an amp's FX loop, bursts of SDRAM work
+  are heard as a loud tone ([fx-loop-tone.md](fx-loop-tone.md)).
 - **A cable on the Seed3's own USB-C adds hum**, even with firmware that has
   no USB stack: 20-200 Hz noise about doubles and the 61 Hz line rises about
   8 dB. A cable on J7 to such firmware adds nothing measurable. Through an

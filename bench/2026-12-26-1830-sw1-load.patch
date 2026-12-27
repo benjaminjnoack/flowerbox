@@ -1,0 +1,233 @@
+diff --git a/core/main.cpp b/core/main.cpp
+index ad1b32b..59bd0c8 100644
+--- a/core/main.cpp
++++ b/core/main.cpp
+@@ -184,12 +184,17 @@ uint32_t cyc_prev_start = 0;
+ uint32_t cyc_sum        = 0;
+ uint32_t cyc_fx_sum     = 0;
+ uint32_t cyc_blocks     = 0;
++uint32_t cyc_spread_was = 0; // branch "tone"
+ 
+ // Publishes one callback's timing. Unsigned subtraction keeps the
+ // differences right across CYCCNT's wrap (every 8.9 s at 480 MHz).
+ void RecordTiming(uint32_t t_start, uint32_t t_fx, uint32_t t_end)
+ {
+-    const uint32_t total = t_end - t_start;
++    // Branch "tone": add the effect's timer work since the last block
++    const uint32_t spread_now = pedal.cyc_spread;
++    const uint32_t spread     = spread_now - cyc_spread_was;
++    cyc_spread_was            = spread_now;
++    const uint32_t total      = t_end - t_start + spread;
+     if(cyc_prev_start != 0)
+         pedal.cyc_period = t_start - cyc_prev_start;
+     cyc_prev_start = t_start;
+@@ -202,7 +207,7 @@ void RecordTiming(uint32_t t_start, uint32_t t_fx, uint32_t t_end)
+     if(total > pedal.cyc_max)
+         pedal.cyc_max = total;
+     cyc_sum += total;
+-    cyc_fx_sum += t_end - t_fx;
++    cyc_fx_sum += t_end - t_fx + spread;
+     if(++cyc_blocks == kCpuWindow)
+     {
+         pedal.cyc_avg    = cyc_sum / kCpuWindow;
+diff --git a/core/pedal_state.h b/core/pedal_state.h
+index c52eb19..c293dc4 100644
+--- a/core/pedal_state.h
++++ b/core/pedal_state.h
+@@ -42,6 +42,9 @@ struct PedalState
+     volatile uint32_t cyc_avg;    // mean over the last kCpuWindow blocks
+     volatile uint32_t cyc_fx_avg; // the effect's share: SetParams + Process
+     volatile uint32_t cyc_period; // from one callback's start to the next
++    // Branch "tone": running total of cycles the effect spends in its own
++    // timer interrupt, outside the callback; counted as the effect's share.
++    volatile uint32_t cyc_spread;
+     // Set by "cpu reset" (main loop); the callback clears cyc_max and this.
+     volatile bool cyc_reset;
+ };
+diff --git a/template/effect.cpp b/template/effect.cpp
+index 73b07b8..6bef078 100644
+--- a/template/effect.cpp
++++ b/template/effect.cpp
+@@ -1,8 +1,73 @@
+-// The pedal's effect: a clean passthrough to start from. Replace it with
+-// the pedal's DSP (flowerbox/docs/daisysp.md lists DaisySP modules and how
+-// to adapt the DaisySP demos to mono guitar). The interface is
+-// flowerbox/core/effect.h; nothing here may block.
++// Branch "tone" only, not for main: a clean passthrough whose VR1 keeps the
++// processor busy, to find out whether processor load causes the 1 kHz tone
++// heard in an amp's FX loop (README.md, "To do"). Only with the effect on
++// (SW3, LED1 lit): bypass has no load, for comparison. The audio is the same.
+ #include "effect.h"
++#include "pedal_devkit.h"
++#include "pedal_state.h"
++
++namespace
++{
++// VR1 fully down adds no load, fully up adds kMaxLoad of each audio block.
++// The rest is left for the main loop (remote control, LEDs).
++constexpr float kMaxLoad  = 0.8f;
++constexpr float kDeadZone = 0.02f; // a pot may not read exactly 0
++
++// What the load works on, from SW1 (POS_LEFT = towards the USB-C ports,
++// docs/pedal-kit.md "Controls in firmware"). The arithmetic is the same.
++//   chip    4 KB inside the processor (DTCM), one burst per audio block
++//   sdram   1 MB in the external SDRAM, one burst per audio block
++//   spread  the same SDRAM work in kSlices equal slices per block, from a
++//           timer: activity repeats at 48 kHz, above hearing, not at 1 kHz
++enum Load { kChip, kSdram, kSpread };
++constexpr uint32_t kSliceRate = 48000;
++constexpr float    kSlices    = 48.0f;
++
++// Sizes are powers of two. The SDRAM is cached (libDaisy
++// src/sys/system.cpp:539-545), so its buffer is far bigger than the 16 KB
++// data cache, and each step moves on by a 32-byte cache line.
++constexpr uint32_t   kChipWords  = 1024;
++constexpr uint32_t   kSdramWords = 256 * 1024;
++constexpr uint32_t   kStep       = 8;
++float                chip_mem[kChipWords] = {};
++float DSY_SDRAM_BSS  sdram_mem[kSdramWords]; // not cleared at start: Init does
++
++float             block_cycles = 0.0f;
++volatile uint32_t slice_cycles = 0;
++bool              spreading    = false;
++daisy::TimerHandle timer;
++
++// Reads, multiplies and writes until `cycles` have passed on the counter
++// core/main.cpp starts before the audio. Pseudo-random data keeps the
++// memory lines switching, as audio does, and the gains keep it bounded.
++struct Worker
++{
++    uint32_t       pos  = 0;
++    uint32_t       seed = 1;
++    float          acc  = 0.0f;
++
++    void Run(float* mem, uint32_t words, uint32_t cycles)
++    {
++        const uint32_t start = DWT->CYCCNT;
++        while(DWT->CYCCNT - start < cycles)
++        {
++            seed = seed * 1664525u + 1013904223u;
++            const float noise = static_cast<int32_t>(seed) * 4.6e-10f;
++            acc = acc * 0.9f + mem[pos & (words - 1)] * 0.05f + noise;
++            mem[(pos + words / 2) & (words - 1)] = acc;
++            pos += kStep;
++        }
++    }
++};
++Worker burst, slices; // one per interrupt, so neither disturbs the other
++
++void OnTimer(void*)
++{
++    const uint32_t start = DWT->CYCCNT;
++    slices.Run(sdram_mem, kSdramWords, slice_cycles);
++    pedal.cyc_spread = pedal.cyc_spread + (DWT->CYCCNT - start);
++}
++} // namespace
+ 
+ namespace effect
+ {
+@@ -12,7 +77,7 @@ const char* const kKnobNames[kNumKnobs]
+     = {"vr1", "vr2", "vr3", "vr4", "vr5", "vr6"};
+ 
+ // Settings beyond the knobs and SW3 (core/effect.h): SW1, the tactile
+-// buttons, the footswitches, or remote-only test switches. None here. For
++// buttons, the footswitches, or remote-only test switches. For
+ // example, a mid-frequency switch on SW1 and a level-matching test switch:
+ //
+ //   const char* const kMidf[]  = {"750", "1160", "1800", nullptr};
+@@ -22,16 +87,49 @@ const char* const kKnobNames[kNumKnobs]
+ //       {"match", Source::kRemote, kOnOff, 1}, // Params::setting[1]
+ //       {},
+ //   };
+-const Setting kSettings[] = {{}};
++const char* const kLoads[]    = {"chip", "sdram", "spread", nullptr};
++const Setting     kSettings[] = {{"load", Source::kSw1, kLoads, 0}, {}};
+ 
+ void Init(float sample_rate)
+ {
+-    (void)sample_rate;
++    // 48 samples per block, libDaisy's default, which core/ keeps
++    block_cycles = 48.0f / sample_rate * daisy::System::GetSysClkFreq();
++    for(uint32_t i = 0; i < kSdramWords; i++)
++        sdram_mem[i] = 0.0f;
++
++    // TIM5 is free (libDaisy uses TIM2 for its clock). Its interrupt has the
++    // lowest priority (src/per/tim.cpp:293), so audio and USB interrupt it.
++    daisy::TimerHandle::Config cfg;
++    cfg.periph     = daisy::TimerHandle::Config::Peripheral::TIM_5;
++    cfg.enable_irq = true;
++    // Set before Init: a later SetPeriod() is preloaded and would wait for
++    // the old period to end. The timer clock is twice PCLK1 (tim.cpp, GetFreq).
++    cfg.period = daisy::System::GetPClk1Freq() * 2 / kSliceRate - 1;
++    timer.Init(cfg);
++    timer.SetCallback(OnTimer);
+ }
+ 
+ void SetParams(const Params& p)
+ {
+-    (void)p; // knobs are read and reported, but not used yet
++    // Called once per audio block, so work done here comes in bursts at 1 kHz.
++    // core/main.cpp has just set fx_eff for this block.
++    const float knob   = p.knob[0];
++    const float cycles = pedal.fx_eff && knob > kDeadZone ? knob * kMaxLoad * block_cycles : 0.0f;
++    const bool  spread = p.setting[0] == kSpread && cycles > 0.0f;
++
++    // The timer runs only while it is needed, so "off" really is idle.
++    slice_cycles = static_cast<uint32_t>(cycles / kSlices);
++    if(spread != spreading)
++    {
++        spread ? timer.Start() : timer.Stop();
++        spreading = spread;
++    }
++    if(spread || cycles <= 0.0f)
++        return;
++    if(p.setting[0] == kSdram)
++        burst.Run(sdram_mem, kSdramWords, static_cast<uint32_t>(cycles));
++    else
++        burst.Run(chip_mem, kChipWords, static_cast<uint32_t>(cycles));
+ }
+ 
+ float Process(float in)
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 8b6d902..d651b63 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -5,4 +5,4 @@ import pytest
+ 
+ @pytest.fixture
+ def baseline():
+-    return {"fx": "on", **{f"vr{n}": 0.5 for n in range(1, 7)}}
++    return {"fx": "on", "load": "chip", **{f"vr{n}": 0.5 for n in range(1, 7)}}
+diff --git a/tests/test_passthrough.py b/tests/test_passthrough.py
+index 37e9f65..db98793 100644
+--- a/tests/test_passthrough.py
++++ b/tests/test_passthrough.py
+@@ -7,6 +7,7 @@ noted beside each one that STATUS.md has no figure for."""
+ import time
+ 
+ import numpy as np
++import pytest
+ 
+ from pedal_test import BYPASS_GAIN_DB, BYPASS_THD_PCT
+ 
+@@ -43,6 +44,17 @@ def test_knobs_do_nothing(pedal, bench, check):
+     check("largest_change_db", worst, 0, 0.03)  # 0.001 to 0.003
+ 
+ 
+-def test_cpu_load(pedal, check):
+-    time.sleep(1.1)  # one averaging window (core/pedal_state.h, kCpuWindow)
+-    check("load_pct", float(pedal.cpu()["load"].rstrip("%")), 0, 1)  # 0.466 to 0.467
++@pytest.mark.parametrize("load", ["chip", "sdram", "spread"])
++def test_vr1_sets_the_load_with_the_effect_on(pedal, bench, check, load):
++    """Branch "tone": VR1 adds 0 to 80% on top of the passthrough's 0.5%,
++    whatever SW1 says, and nothing in bypass. The audio stays clean."""
++    pedal.set("load", load)
++    for fx, knob, lo, hi in (("on", 0.0, 0, 1), ("on", 0.5, 38, 45), ("on", 1.0, 78, 85),
++                             ("off", 1.0, 0, 1)):
++        pedal.set("fx", fx)
++        pedal.set("vr1", knob)
++        r = bench.tone()
++        check(f"gain_{fx}_{knob:g}", r["gain_db"], *BYPASS_GAIN_DB)
++        check(f"thd_{fx}_{knob:g}", r["thd"] * 100, *BYPASS_THD_PCT)
++        time.sleep(1.7)  # with the tone, a whole averaging window (kCpuWindow)
++        check(f"load_{fx}_{knob:g}", float(pedal.cpu()["load"].rstrip("%")), lo, hi)

@@ -1,0 +1,87 @@
+diff --git a/template/effect.cpp b/template/effect.cpp
+index 73b07b8..cff2567 100644
+--- a/template/effect.cpp
++++ b/template/effect.cpp
+@@ -1,8 +1,38 @@
+-// The pedal's effect: a clean passthrough to start from. Replace it with
+-// the pedal's DSP (flowerbox/docs/daisysp.md lists DaisySP modules and how
+-// to adapt the DaisySP demos to mono guitar). The interface is
+-// flowerbox/core/effect.h; nothing here may block.
++// Branch "tone" only, not for main: a clean passthrough whose VR1 keeps the
++// processor busy, to find out whether processor load causes the 1 kHz tone
++// heard in an amp's FX loop (README.md, "To do"). Only with the effect on
++// (SW3, LED1 lit): bypass has no load, for comparison. The audio is the same.
+ #include "effect.h"
++#include "pedal_devkit.h"
++#include "pedal_state.h"
++
++namespace
++{
++// VR1 fully down adds no load, fully up adds kMaxLoad of each audio block.
++// The rest is left for the main loop (remote control, LEDs).
++constexpr float kMaxLoad  = 0.8f;
++constexpr float kDeadZone = 0.02f; // a pot may not read exactly 0
++
++float          block_cycles = 0.0f;
++float          work[1024]   = {};
++volatile float sink; // keeps the compiler from dropping the work
++
++// Multiplies and memory traffic, like an effect's, until `cycles` have
++// passed on the counter core/main.cpp starts before the audio.
++void Burn(uint32_t cycles)
++{
++    const uint32_t start = DWT->CYCCNT;
++    float          a     = 0.1f;
++    uint32_t       i     = 0;
++    while(DWT->CYCCNT - start < cycles)
++    {
++        a                    = a * 0.999f + work[i & 1023] * 0.5f;
++        work[(i * 7) & 1023] = a;
++        i++;
++    }
++    sink = a;
++}
++} // namespace
+ 
+ namespace effect
+ {
+@@ -26,12 +56,17 @@ const Setting kSettings[] = {{}};
+ 
+ void Init(float sample_rate)
+ {
+-    (void)sample_rate;
++    // 48 samples per block, libDaisy's default, which core/ keeps
++    block_cycles = 48.0f / sample_rate * daisy::System::GetSysClkFreq();
+ }
+ 
+ void SetParams(const Params& p)
+ {
+-    (void)p; // knobs are read and reported, but not used yet
++    // Called once per audio block, so the work comes in bursts at 1 kHz.
++    // core/main.cpp has just set fx_eff for this block.
++    const float knob = p.knob[0];
++    if(pedal.fx_eff && knob > kDeadZone)
++        Burn(static_cast<uint32_t>(knob * kMaxLoad * block_cycles));
+ }
+ 
+ float Process(float in)
+diff --git a/tests/test_passthrough.py b/tests/test_passthrough.py
+index 37e9f65..2f46965 100644
+--- a/tests/test_passthrough.py
++++ b/tests/test_passthrough.py
+@@ -43,6 +43,12 @@ def test_knobs_do_nothing(pedal, bench, check):
+     check("largest_change_db", worst, 0, 0.03)  # 0.001 to 0.003
+ 
+ 
+-def test_cpu_load(pedal, check):
+-    time.sleep(1.1)  # one averaging window (core/pedal_state.h, kCpuWindow)
+-    check("load_pct", float(pedal.cpu()["load"].rstrip("%")), 0, 1)  # 0.466 to 0.467
++def test_vr1_sets_the_load_with_the_effect_on(pedal, check):
++    """Branch "tone": VR1 adds 0 to 80% on top of the passthrough's 0.5%,
++    and nothing in bypass."""
++    for fx, knob, lo, hi in (("on", 0.0, 0, 1), ("on", 0.5, 38, 43), ("on", 1.0, 78, 83),
++                             ("off", 1.0, 0, 1)):
++        pedal.set("fx", fx)
++        pedal.set("vr1", knob)
++        time.sleep(2.2)  # a whole averaging window (core/pedal_state.h, kCpuWindow)
++        check(f"load_pct_{fx}_{knob:g}", float(pedal.cpu()["load"].rstrip("%")), lo, hi)

@@ -139,6 +139,8 @@ From libDaisy's linker script for programs in internal flash
   `DaisySeed::Init()` starts the SDRAM, so an object there must not write
   in its constructor (no member initialisers); set everything in its
   `Init`.
+  **It can be heard:** SDRAM work in one burst per audio block made a loud
+  1 kHz tone in an amp's FX loop ([fx-loop-tone.md](fx-loop-tone.md)).
 - **QSPI flash:** IS25LP064A, 8 MB, memory-mapped at 0x90000000 (libDaisy
   `src/daisy_seed.cpp:240-251`). The factory self-test lives there.
 - **Bigger programs:** the Daisy Bootloader runs programs from SRAM (up to

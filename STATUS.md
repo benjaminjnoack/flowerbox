@@ -231,3 +231,100 @@ commit, what was tried and what happened, with links to the captures in
   [700 mV](bench/2026-12-26-1800-j3-fx-on-1khz-700mv.png),
   [block-rate line](bench/2026-12-26-1758-j3-block-rate-line-vs-load.png),
   [manifest](bench/MANIFEST.md).
+- 2026-12-26, by 18:07, user, in the amp's FX loop: **no tone with flowerbox's
+  passthrough, effect on or off** (build not stated; last flashed was
+  24a889f). verb-garden had the tone in the loop earlier the same day. Fits
+  processor load as the cause (0.5% against 49%), not proof: verb-garden
+  wasn't tried again right after. Power supply, USB connections and amp
+  settings not recorded.
+- 2026-12-26 18:11-18:14, branch `tone`: **VR1 load build measured before the
+  amp's FX loop** (79d7cc7; VR1 burns 0 to 80% of each block, only with the
+  effect on). Standard setup, J7 connected, no amp.
+  - `make test`: 26 passed. Load 0.5% with the effect off whatever VR1 says;
+    with it on 0.5, 40.5 and 80.5% at VR1 0, 0.5 and 1.
+  - No input: within 1.8 mV peak at every setting tried, 2.2 mV while the
+    effect and knobs were switched for 5 s. 150 mV in gives 154 mV peak,
+    700 mV gives 716 mV, at full load.
+  - 1 kHz line on J3, 5 s records
+    ([lines](bench/2026-12-26-1812-j3-vr1-load-lines.png)): in the noise (about 5 µV) with
+    the effect off or VR1 at 0; with it on 23, 33, 33 and 12 µV peak at VR1
+    0.25, 0.5, 0.625 and 1. At 1 there is also 13 µV at 2 kHz.
+  - In local mode (SW2), only the effect-off state was measured, before the
+    tests: the same as in remote mode.
+  Not checked: turning VR1 and SW3 by hand with the load on, J5, power on and
+  off, J7 unplugged. Left on the board: 79d7cc7.
+  [tests](bench/2026-12-26-1812-test-results.csv),
+  [no input, VR1 0.5](bench/2026-12-26-1813-j3-load-vr1-0.5-no-input.png),
+  [VR1 1](bench/2026-12-26-1813-j3-load-vr1-1-no-input.png),
+  [150 mV](bench/2026-12-26-1813-j3-load-vr1-1-1khz-0.15v.png),
+  [700 mV](bench/2026-12-26-1813-j3-load-vr1-1-1khz-0.7v.png),
+  [manifest](bench/MANIFEST.md).
+- 2026-12-26, by 18:25, user, the VR1 load build in the amp's FX loop (build not
+  stated; last flashed was 79d7cc7): **processor load alone brings the tone
+  back.** Effect on: a tone that changes with VR1, most prominent at about
+  noon, gone fully counter-clockwise. Effect off: no tone. That matches the
+  bench (33 µV at VR1 0.5, 12 at 1). But it is **much quieter than
+  verb-garden's**: "just the faintest whine", with the amp turned up well
+  beyond normal use. On the bench the two were about equal (roughly 30 µV),
+  so J3 there doesn't show the whole effect. Power supply, USB connections
+  and amp settings not recorded.
+- 2026-12-26 18:29-18:32, branch `tone`: **SW1 load build measured before the
+  amp's FX loop** (afcdf39). SW1 picks VR1's load: `chip` (memory inside the
+  processor), `sdram` (external SDRAM), both one burst per block, or `spread`
+  (SDRAM, 48 slices per block from a timer). The arithmetic is new and the
+  same for all three, so `chip` is not 79d7cc7's load. Standard setup, J7
+  connected, no amp.
+  - `make test`: 28 passed. At VR1 1 the load is 80.5% (`spread` 83.1%), and
+    0.5% with the effect off.
+  - No input: within 1.8 mV peak in every state, 3.3 mV while the effect, SW1's
+    setting and VR1 were switched for 5 s. 700 mV in gives 716 mV peak at full
+    load in all three.
+  - Lines at J3, µV peak, 5 s records
+    ([lines](bench/2026-12-26-1830-j3-sw1-load-lines.png); noise reads 2 to 8):
+
+    | Load | VR1 | 1 kHz | 3 kHz | 4 kHz |
+    |---|---|---|---|---|
+    | `chip` | 0.5 | 21 | noise | noise |
+    | `chip` | 1 | noise | noise | noise |
+    | `sdram` | 0.5 | 36 | 12 | 21 |
+    | `sdram` | 1 | 24 | 18 | 15 |
+    | `spread` | 0.5, 1 | noise | noise | noise |
+    | effect off | 1 | noise | noise | noise |
+
+    `sdram` also has weaker lines at other multiples of 1 kHz, to 13 kHz.
+  Not checked: SW1, SW3 and VR1 by hand with the load on, J5, power on and
+  off, J7 unplugged. Left on the board: afcdf39.
+  [tests](bench/2026-12-26-1830-test-results.csv); at VR1 1, no input:
+  [chip](bench/2026-12-26-1831-j3-load-chip-vr1-1-no-input.png),
+  [sdram](bench/2026-12-26-1831-j3-load-sdram-vr1-1-no-input.png),
+  [spread](bench/2026-12-26-1831-j3-load-spread-vr1-1-no-input.png); 700 mV:
+  [chip](bench/2026-12-26-1831-j3-load-chip-vr1-1-1khz-700mv.png),
+  [sdram](bench/2026-12-26-1831-j3-load-sdram-vr1-1-1khz-700mv.png),
+  [spread](bench/2026-12-26-1831-j3-load-spread-vr1-1-1khz-700mv.png);
+  [manifest](bench/MANIFEST.md).
+- 2026-12-26, by 18:38, user, the SW1 load build in the amp's FX loop (build not
+  stated; last flashed was afcdf39): **bursts of SDRAM work make the loud
+  tone.**
+  - Effect off: no tone.
+  - `chip` (SW1 towards the USB-C ports): very faint.
+  - `sdram` (centre; the user wrote "SW2 center", taken as SW1): "a monster,
+    immediately noticable tone".
+  - `spread` (away from the USB-C ports): very faint, perhaps fainter than
+    `chip`, too quiet to tell.
+
+  So the same SDRAM work is loud in one burst per block and nearly silent in
+  48 slices. The bench understates the difference: at J3 `sdram` was only
+  1.7 times `chip` at 1 kHz (36 against 21 µV). VR1's position, how the tone
+  compares with verb-garden's, power supply, USB connections and amp settings
+  not recorded.
+- 2026-12-26: **DONE: find the cause of the tone in an amp's FX loop** (was in
+  the README's to-do). Bursts of work on the external SDRAM, one per audio
+  block, make the loud tone; the same work spread over the block is very
+  faint. What was learned, how, and what is still open:
+  [docs/fx-loop-tone.md](docs/fx-loop-tone.md). The test programs (af9f986,
+  79d7cc7, afcdf39) were on a branch, `tone`, squashed into `main` without
+  them. Their source is in
+  [the VR1 patch](bench/2026-12-26-1812-vr1-load.patch) (79d7cc7) and
+  [the SW1 patch](bench/2026-12-26-1830-sw1-load.patch) (afcdf39). `main`'s
+  firmware is still the plain passthrough. Left on the board: afcdf39, the
+  SW1 load build.
