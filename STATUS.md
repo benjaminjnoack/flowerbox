@@ -365,3 +365,9 @@ commit, what was tried and what happened, with links to the captures in
   `flowerbox=22e0cf3`; there was no version tag yet.
   [`bench/2026-12-27-0750-test-results.csv`](bench/2026-12-27-0750-test-results.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-27 07:57: **v0.1.0 released**, the first version (c7c16fb). The
+  `.bin` GitHub Actions built was downloaded, flashed over J7 and tested
+  (`make release-check`): `id` reports `v0.1.0`, 26 passed, the same figures as
+  22e0cf3. Standard setup, no amp. Results not saved. daisy-driver's 1.0.0 went
+  the same way. Not tried: uploading to the Community Garden, flashing from
+  there, and the Daisy Web Programmer.

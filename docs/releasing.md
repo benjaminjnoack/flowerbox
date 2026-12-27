@@ -44,8 +44,10 @@ At the bench, in the standard setup ([testing.md](testing.md)), on `main`:
 4. `make release VERSION=1.0.0` checks all that, tags the commit and pushes
    the tag. GitHub Actions then builds it from a clean clone and makes a
    **draft** release, which only the repository's owner sees.
-5. `make release-check VERSION=1.0.0` waits for the draft, downloads it,
+5. Before committing anything else, `make release-check VERSION=1.0.0` waits for the draft, downloads it,
    checks the sums, flashes **that** `.bin` and runs the bench tests on it.
+   (With later commits to more than `bench/` and Markdown, it asks you to
+   check out the tag first.)
 6. Play it if anything audible changed since it was last played, following
    "Amp safety" in `CLAUDE.md`.
 7. Publish: `gh release edit v1.0.0 --draft=false`. Record it in `STATUS.md`.

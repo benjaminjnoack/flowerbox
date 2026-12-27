@@ -5,6 +5,13 @@ What changed in each flowerbox version, newest first, in the format of
 [docs/releasing.md](docs/releasing.md). What a pedal must do after moving to
 a newer flowerbox is in [CHANGES.md](CHANGES.md).
 
+## [Unreleased]
+
+### Fixed
+
+- `tools/update.sh vX.Y.Z` named the tag's own object in its commit message
+  instead of the version, and didn't notice when a pedal was already there.
+
 ## [0.1.0] - 2026-12-27
 
 The first numbered version. The firmware is a clean passthrough, for trying
