@@ -91,4 +91,13 @@ float Process(float in);
 // on, after core has set LED1. For LED2 and other indicators. Default: does
 // nothing.
 void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on);
+
+// Optional. Return true to spread the work evenly: core/ then calls
+// Process() once every 1/48 ms from a timer interrupt, instead of 48 times in
+// a burst every millisecond, and SetParams() just before the first of the
+// 48. For an effect that works on the external SDRAM, whose bursts can be
+// heard as a 1 kHz tone in an amp's FX loop, in bypass too
+// (docs/fx-loop-tone.md). It adds one block, 1 ms, to the delay from input
+// to output, and a few percent of load. Default: false.
+bool SpreadWork();
 } // namespace effect

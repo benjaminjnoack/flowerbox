@@ -84,8 +84,13 @@ void InitSettings()
 }
 } // namespace
 
-// Default for the optional hook (core/effect.h): a pedal's effect.cpp
-// overrides it by defining its own.
+// Defaults for the optional hooks (core/effect.h): a pedal's effect.cpp
+// overrides one by defining its own.
+__attribute__((weak)) bool effect::SpreadWork()
+{
+    return false;
+}
+
 __attribute__((weak)) void
 effect::UpdateUi(Hardware& hw, const effect::Params& p, bool on)
 {
@@ -187,7 +192,7 @@ uint32_t cyc_blocks     = 0;
 
 // Publishes one callback's timing. Unsigned subtraction keeps the
 // differences right across CYCCNT's wrap (every 8.9 s at 480 MHz).
-void RecordTiming(uint32_t t_start, uint32_t t_fx, uint32_t t_end)
+void RecordTiming(uint32_t t_start, uint32_t t_end, uint32_t fx)
 {
     const uint32_t total = t_end - t_start;
     if(cyc_prev_start != 0)
@@ -197,12 +202,13 @@ void RecordTiming(uint32_t t_start, uint32_t t_fx, uint32_t t_end)
     if(pedal.cyc_reset)
     {
         pedal.cyc_max   = 0;
+        pedal.late      = 0;
         pedal.cyc_reset = false;
     }
     if(total > pedal.cyc_max)
         pedal.cyc_max = total;
     cyc_sum += total;
-    cyc_fx_sum += t_end - t_fx;
+    cyc_fx_sum += fx;
     if(++cyc_blocks == kCpuWindow)
     {
         pedal.cyc_avg    = cyc_sum / kCpuWindow;
@@ -235,8 +241,90 @@ void AudioCallback(AudioHandle::InputBuffer  in,
     }
 
     pedal.block_count = pedal.block_count + 1;
-    RecordTiming(t_start, t_fx, DWT->CYCCNT);
+    const uint32_t t_end = DWT->CYCCNT;
+    RecordTiming(t_start, t_end, t_end - t_fx);
 }
+
+// The same work spread over the block (effect::SpreadWork()). The audio
+// callback only swaps samples with the codec and reads the controls; TIM5
+// then calls Slice() 48 times, a little faster than the sample rate, for
+// one sample each. The output is one block later than AudioCallback()'s.
+namespace
+{
+constexpr size_t kBlock = 48;
+// Timer steps per sample: 1% less than a sample's 10,000 cycles, so the last
+// slice has time to finish before the next block. The gap left at the end of
+// the block is what remains of the 1 kHz rhythm.
+constexpr uint32_t kSliceCycles = 9900;
+
+TimerHandle     slice_timer;
+effect::Params  sp_params = {};
+bool            sp_on     = false;
+float           sp_in[kBlock];
+float           sp_out[kBlock];
+volatile size_t sp_pos      = kBlock; // next sample to work on
+uint32_t        sp_cycles   = 0;      // this block's slices
+uint32_t        sp_callback = 0;      // this block's callback
+
+// TIM5's interrupt has the lowest priority (libDaisy src/per/tim.cpp:293),
+// so the audio callback and USB interrupt it.
+void Slice(void*)
+{
+    const size_t i = sp_pos;
+    if(i >= kBlock)
+        return;
+    const uint32_t t0 = DWT->CYCCNT;
+    if(i == 0)
+        effect::SetParams(sp_params);
+    const float dry = sp_in[i];
+    const float wet = effect::Process(dry); // in bypass too, as above
+    sp_out[i]       = sp_on ? wet : dry;
+    sp_cycles += DWT->CYCCNT - t0;
+    sp_pos = i + 1;
+}
+
+void SpreadCallback(AudioHandle::InputBuffer  in,
+                    AudioHandle::OutputBuffer out,
+                    size_t                    size)
+{
+    const uint32_t t_start = DWT->CYCCNT;
+    for(size_t i = 0; i < size; i++)
+        out[0][i] = out[1][i] = sp_out[i];
+    if(sp_pos < kBlock)
+    {
+        // Too slow: Slice() may be halfway through a sample, so leave its
+        // data alone. It goes on with the old block and this one is lost.
+        pedal.late = pedal.late + 1;
+        return;
+    }
+    // The block just finished: its callback and its slices
+    RecordTiming(t_start, t_start + sp_callback + sp_cycles, sp_cycles);
+    for(size_t i = 0; i < size; i++)
+        sp_in[i] = in[0][i]; // guitar on IN LEFT only
+    sp_on             = ReadControls(sp_params);
+    pedal.block_count = pedal.block_count + 1;
+    sp_cycles         = 0;
+    sp_pos            = 0;
+    // First slice as soon as this interrupt is over, the rest from there
+    TIM5->CNT   = TIM5->ARR - 1;
+    sp_callback = DWT->CYCCNT - t_start;
+}
+
+void StartSpread()
+{
+    TimerHandle::Config cfg;
+    cfg.periph     = TimerHandle::Config::Peripheral::TIM_5;
+    cfg.enable_irq = true;
+    // The timer clock is twice PCLK1 (libDaisy src/per/tim.cpp, GetFreq)
+    cfg.period = static_cast<uint32_t>(static_cast<uint64_t>(kSliceCycles)
+                                       * System::GetPClk1Freq() * 2
+                                       / System::GetSysClkFreq())
+                 - 1;
+    slice_timer.Init(cfg);
+    slice_timer.SetCallback(Slice);
+    slice_timer.Start();
+}
+} // namespace
 
 int main(void)
 {
@@ -245,7 +333,14 @@ int main(void)
     effect::Init(hw.seed.AudioSampleRate());
     EnableCycleCounter();
 
-    hw.seed.StartAudio(AudioCallback);
+    pedal.spread = effect::SpreadWork();
+    if(pedal.spread)
+    {
+        StartSpread();
+        hw.seed.StartAudio(SpreadCallback);
+    }
+    else
+        hw.seed.StartAudio(AudioCallback);
     remote_commands::Init();
 
     while(true)

@@ -126,7 +126,7 @@ void SendCpu()
     // Before the second callback there is no period yet: use the nominal
     // block, 48 samples x 10,000 cycles (480 MHz / 48 kHz).
     const uint32_t budget = period ? period : 480000;
-    char           buf[160], load[16], peak[16];
+    char           buf[180], load[16], peak[16];
     Fmt3(load, sizeof load, 100.0f * avg / budget);
     Fmt3(peak, sizeof peak, 100.0f * max / budget);
     snprintf(buf, sizeof buf,
@@ -135,6 +135,12 @@ void SendCpu()
              static_cast<unsigned long>(last), static_cast<unsigned long>(avg),
              static_cast<unsigned long>(max), static_cast<unsigned long>(fx),
              static_cast<unsigned long>(period), load, peak);
+    if(pedal.spread)
+    {
+        const size_t n = strlen(buf);
+        snprintf(buf + n, sizeof buf - n, " late=%lu",
+                 static_cast<unsigned long>(pedal.late));
+    }
     remote::SendLine(buf);
 }
 

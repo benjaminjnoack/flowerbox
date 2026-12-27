@@ -100,3 +100,5 @@ def test_audio_callback_keeps_up(pedal, check):
     reads = [pedal.cpu() for _ in range(21)]
     check("period_cycles", statistics.median(int(r["period"]) for r in reads), 479_000, 481_000)
     check("peak_load_pct", float(reads[-1]["peak"].rstrip("%")), 0, 90)
+    if "late" in reads[-1]:  # effect::SpreadWork()
+        check("late_blocks", int(reads[-1]["late"]), 0, 0)

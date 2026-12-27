@@ -42,7 +42,12 @@ struct PedalState
     volatile uint32_t cyc_avg;    // mean over the last kCpuWindow blocks
     volatile uint32_t cyc_fx_avg; // the effect's share: SetParams + Process
     volatile uint32_t cyc_period; // from one callback's start to the next
-    // Set by "cpu reset" (main loop); the callback clears cyc_max and this.
+    // With effect::SpreadWork(): blocks whose work wasn't finished when the
+    // next one arrived, since start or "cpu reset". Each is a glitch.
+    volatile uint32_t late;
+    volatile bool     spread; // set before audio starts
+    // Set by "cpu reset" (main loop); the callback clears cyc_max,
+    // late and this.
     volatile bool cyc_reset;
 };
 
