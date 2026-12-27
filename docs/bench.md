@@ -80,6 +80,14 @@ This is what "standard" means in a manifest's Setup column (the
   ±7 mV peaks at 10 MHz sampling), though the audio-band noise was the
   same (user and measurement, 2026-12-13).
 
+## Guitar rig
+
+When the pedal is in the guitar rig rather than on the bench, unless a record
+says otherwise (user, 2026-12-26):
+
+- Power: one output of an MXR M239 Mini Iso-Brick (5 isolated outputs).
+- No USB connected, neither J7 nor the Seed3's own port.
+
 ## Working rules
 
 - **The Seed3's own USB-C is for flashing only.** A cable on it doubles the

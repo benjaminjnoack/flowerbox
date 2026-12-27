@@ -328,3 +328,14 @@ commit, what was tried and what happened, with links to the captures in
   [the SW1 patch](bench/2026-12-26-1830-sw1-load.patch) (afcdf39). `main`'s
   firmware is still the plain passthrough. Left on the board: afcdf39, the
   SW1 load build.
+- 2026-12-26, user, about all of that day's listening tests in the amp's FX
+  loop: the kit ran from one output of an MXR M239 Mini Iso-Brick (isolated)
+  with no USB connected, as always in the guitar rig unless stated otherwise
+  ([docs/bench.md](docs/bench.md#guitar-rig)). This fills in what the entries
+  above call not recorded, except the amp settings.
+- 2026-12-26 19:13: **the plain passthrough is back on the board**, bd8b399
+  from `main`, flashed over J7 in place of afcdf39. `make test`: 26 passed;
+  bypass +0.20 dB, THD 0.07%, noise 0.21 mV rms, load 0.47%, as before the
+  tone tests. Standard setup, J7 connected, no amp.
+  [`bench/2026-12-26-1913-test-results.csv`](bench/2026-12-26-1913-test-results.csv),
+  [manifest](bench/MANIFEST.md).

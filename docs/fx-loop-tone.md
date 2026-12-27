@@ -87,5 +87,6 @@ own dangerously loud tone
   it. A test: lift the sleeve at one end of one loop cable, with the amp off
   while changing it. Never lift the amp's mains earth.
 - The tone's level and exact frequency in the loop: only heard, not measured.
-- The power supply, USB connections and amp settings for the 2026-12-26
-  listening tests, which weren't recorded.
+- The amp settings for the 2026-12-26 listening tests, which weren't
+  recorded. The kit had an isolated supply and no USB
+  ([bench.md](bench.md#guitar-rig)).
