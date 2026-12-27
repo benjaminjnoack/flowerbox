@@ -81,5 +81,9 @@ Upload it there by hand, signed in:
 
 The names down to Bootloader are from the form itself (user's screenshots,
 2026-12-27); the last row is from the garden's release notes and page code
-([sources.md](sources.md)). Not tried yet: the garden's "Flash to Daisy"
-button.
+([sources.md](sources.md)).
+
+Both ways the garden offers to flash work (daisy-driver 1.0.0, 2026-12-27, its
+`STATUS.md`): `dfu-util`, and its own flasher, which needs Chrome or Edge.
+That one also installs the bootloader, over the Seed3's own USB-C, before the
+cable moves to J7.
