@@ -44,7 +44,7 @@ main() {
         exit 1
     fi
     old=$(git -C flowerbox rev-parse --short HEAD)
-    new=$(git -C flowerbox rev-parse --short "${target:-origin/main}")
+    new=$(git -C flowerbox rev-parse --short "${target:-origin/main}^{commit}")
     if [ "$old" = "$new" ]; then
         echo "== already on flowerbox $new"
         exit 0
