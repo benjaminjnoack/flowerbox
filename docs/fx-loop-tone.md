@@ -4,8 +4,9 @@
 per audio block can put a loud tone at the block rate, 1 kHz by default,
 into an amp's FX loop, even in bypass. The same SDRAM work spread evenly over
 the block is almost silent. Found on 2026-12-26 with the passthrough and an
-artificial load. How the noise gets into the loop's audio is not known, and
-no real effect has been fixed this way yet.
+artificial load. How the noise gets into the loop's audio is not known.
+Pedals can now spread their work (`effect::SpreadWork()`); it works on the
+bench and is still to be heard in the loop.
 
 ## What was heard
 
@@ -71,11 +72,25 @@ own dangerously loud tone
 - A clean bench measurement doesn't rule the tone out: at J3 the SDRAM's
   line was only 1.7 times the chip memory's, while in the loop they were
   worlds apart. Listen in an FX loop too, after the safety check.
-- If a pedal has the tone, spread the SDRAM work over the block or keep the
-  busiest buffers in internal memory. Smaller audio blocks are the simplest
-  way to spread it: 2 samples repeat at 24 kHz, above hearing. `core/`
-  reads the controls once per block and expects 1 kHz, so it would have to
-  change first, and short blocks cost some CPU. **Neither has been tried.**
+- **If a pedal works on the SDRAM, define `effect::SpreadWork()`** to return
+  true (`core/effect.h`). `core/` then calls `Process()` once per sample from
+  a timer, evenly over the block, as step 4's last row did. It adds 1 ms of
+  delay. Check `late=0` in the `cpu` reply; `make test` does. On the bench it
+  removed verb-garden's line at 1 kHz (0f5593c, 2026-12-26, its `STATUS.md`).
+  **Not yet listened to in the loop.**
+- Keeping the busiest buffers in internal memory should help too. Not tried.
+
+## Smaller audio blocks don't work
+
+Tried first, on 2026-12-26: 2 samples per callback, so that the bursts repeat
+at 24 kHz. verb-garden came out badly distorted (8% THD). A block of n samples
+has only n - 1 samples' time: a busy loop in the passthrough corrupted the
+audio from between 47 and 51% of the block at 2 samples, 71 and 75% at 4, and
+82 and 87% at 6. The probable reason is that the codec's transmitter fetches
+ahead of the callback; not checked. verb-garden averages 50% but single
+4-sample blocks took up to 72%, so 4 (12 kHz) worked with no margin, and 6
+would leave a rhythm at 8 kHz. The attempt is on the local branches
+`small-blocks`, in both repositories.
 
 ## Not known
 

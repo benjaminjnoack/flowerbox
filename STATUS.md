@@ -339,3 +339,19 @@ commit, what was tried and what happened, with links to the captures in
   tone tests. Standard setup, J7 connected, no amp.
   [`bench/2026-12-26-1913-test-results.csv`](bench/2026-12-26-1913-test-results.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-26 19:18-19:31: **work spread over the block, for pedals that use
+  the SDRAM** (`effect::SpreadWork()`, a9a969b, branch `spread-work`). Standard
+  setup, J7 connected, no amp.
+  - flowerbox's own build doesn't use it: `make test` 26 passed, the same
+    figures as bd8b399.
+  - verb-garden 0f5593c uses it: 48 passed, no late blocks, no line at 1 kHz
+    (its `STATUS.md`).
+  - Tried first and dropped: smaller audio blocks (b9983fd, 26 passed with the
+    passthrough, but verb-garden distorted at 2 samples). Why, and the limits
+    measured: [docs/fx-loop-tone.md](docs/fx-loop-tone.md), "Smaller audio
+    blocks don't work". Those sweeps were not saved.
+  Not checked: the amp's FX loop, and how late blocks sound. Left on the
+  board: verb-garden.
+  [passthrough, spread-work](bench/2026-12-26-1931-test-results.csv),
+  [passthrough, small blocks](bench/2026-12-26-1918-test-results.csv),
+  [manifest](bench/MANIFEST.md).
