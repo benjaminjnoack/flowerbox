@@ -117,7 +117,7 @@ cmd_tag() { # <X.Y.Z>
 cmd_ci() {
     git fetch -q --tags --force origin
     git -C "$fb" fetch -q --tags --force origin
-    make -s libs
+    make -s -j"$(nproc)" libs
     make dist
     [ "${GITHUB_REF_TYPE:-}" = tag ] || { echo "== not a tag: no release"; return; }
     tag=$GITHUB_REF_NAME
