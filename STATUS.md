@@ -371,3 +371,12 @@ commit, what was tried and what happened, with links to the captures in
   22e0cf3. Standard setup, no amp. Results not saved. daisy-driver's 1.0.0 went
   the same way. Not tried: uploading to the Community Garden, flashing from
   there, and the Daisy Web Programmer.
+- 2026-12-28 07:57-08:27: **The bench tools keep the computer awake**
+  (e081525). COSMIC set to suspend after 15 minutes without input, on AC
+  power. `scope.py watch` ran for 1812 s on lotus v1.0.0 (standard setup, no
+  amp, 1 kHz at 150 mV peak): 360 captures, none late, no suspend, and the
+  session didn't lock. The longest stretch without keyboard, mouse or
+  touchpad input was 1560 s (26 minutes), from the devices' own event
+  counters. Before it, lotus's four bypass-related tests passed with the new
+  tools. Results not saved. Not tried: battery power, other desktops, and an
+  idle run under `awake.py` itself, which makes the same request.
