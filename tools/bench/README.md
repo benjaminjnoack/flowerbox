@@ -8,7 +8,8 @@ Host-side scripts for measuring the pedal.
 | [pedal_remote.py](pedal_remote.py) | Client for the remote-control port on the [Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal)'s USB-C (J7). Command-line tool and module; `scope.py` uses it automatically when the port is present. Standard library only |
 | [flash.py](flash.py) | What `make flash` runs: flash over J7 without buttons and check the result ([docs/flashing.md](../../docs/flashing.md)). Standard library only |
 | [pedal_test.py](pedal_test.py), [shared_tests/](shared_tests/) | What `make test` runs: the pytest fixtures for the pedal and the AD2, and the tests that hold for every pedal ([docs/testing.md](../../docs/testing.md)) |
-| [requirements.txt](requirements.txt) | Pinned numpy, matplotlib and pytest (and their dependencies) for `scope.py` and the tests |
+| [awake.py](awake.py) | Keeps the computer from going to sleep during a measurement. `scope.py` and the tests use it themselves; for other long jobs, see [below](#awakepy) |
+| [requirements.txt](requirements.txt) | Pinned numpy, matplotlib, pytest and jeepney (and their dependencies) for `scope.py`, the tests and `awake.py` |
 
 The method these implement (standard connections, the capture policy, what
 the numbers mean, the multitone response, measurement floors) is in
@@ -89,3 +90,16 @@ It finds the port as
 `FS_EXTERNAL` CDC on J7, [docs/pedal-kit.md](../../docs/pedal-kit.md)). The
 port opens in raw mode with echo off, because an echo would send the
 pedal's replies back to it as commands.
+
+## awake.py
+
+```sh
+.venv/bin/python tools/bench/awake.py -- <command> [arguments]
+```
+
+Runs the command and keeps the computer from going to sleep on its own
+until it ends. Any script that opens the AD2 through `scope.py`, and
+`make test`, already does this. The screen stays on and unlocked meanwhile;
+suspending by hand or closing the lid still puts the computer to sleep. If
+the desktop has no such service, it prints a warning and runs the command
+anyway.

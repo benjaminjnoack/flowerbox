@@ -78,6 +78,11 @@ flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
   `tools/bench/pedal_remote.py` (SW2 towards the USB-C ports = remote) and
   measure with `tools/bench/scope.py`: `docs/remote-control.md`,
   `docs/bench.md`.
+- Run any long job that doesn't use the scope (a soak, a long `monitor`, a
+  script that sleeps between steps) under `tools/bench/awake.py -- <command>`,
+  or the computer goes to sleep and spoils it. `scope.py` and `make test`
+  keep it awake themselves; a "may go to sleep" warning from them needs
+  fixing before a long run.
 - Nothing in the audio callback may block; commands run in the main loop.
 
 ## Amp safety

@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import awake
 import pedal_remote
 import scope
 
@@ -90,6 +91,7 @@ class Session:
     """The open pedal and what it reported before any test touched it."""
 
     def __init__(self, config):
+        awake.hold("bench tests")
         try:
             self.pedal = pedal_remote.Pedal()
             self.id = self.pedal.id()

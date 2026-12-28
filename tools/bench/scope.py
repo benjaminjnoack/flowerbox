@@ -47,6 +47,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import awake  # noqa: E402
 import pedal_remote as pedal_mod  # noqa: E402
 
 # Set by set_paths() from --bench-dir or the current git repository.
@@ -104,6 +105,7 @@ class AD2:
             raise SystemExit(
                 "Could not open the Analog Discovery: " + self._err()
                 + "\nIs WaveForms still running? Close it (or release the device) and retry.")
+        awake.hold("measuring with the Analog Discovery")
         self.dwf.FDwfDeviceAutoConfigureSet(self.h, 0)
         nbuf = C.c_int()
         self.dwf.FDwfAnalogInBufferSizeInfo(self.h, 0, C.byref(nbuf))

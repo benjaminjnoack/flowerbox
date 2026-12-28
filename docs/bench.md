@@ -114,6 +114,9 @@ says otherwise (user, 2026-12-26):
   with the audio callback's cycle counts (`cpu`).
 - **Close WaveForms before running `scope.py`:** only one program can hold
   the AD2.
+- **Don't let the computer sleep during a long run.** `scope.py` and the
+  bench tests keep it awake while they run; run any other long job under
+  [`awake.py`](../tools/bench/README.md#awakepy). Leave the lid open.
 
 ## Record-keeping
 

@@ -5,6 +5,11 @@ one), what changed, and what a pedal does about it. `tools/update.sh`
 prints entries that arrive with an update. Changes that need nothing from
 a pedal aren't listed: see [CHANGELOG.md](CHANGELOG.md) and `git log`.
 
+- 2026-12-28: **The bench tools keep the computer awake** while they run
+  (`tools/bench/awake.py`). After updating, run `flowerbox/tools/setup.sh`
+  once to install jeepney; until then they warn and work as before. Run
+  other long jobs under `flowerbox/tools/bench/awake.py -- <command>`.
+
 - 2026-12-27 (v0.1.0): **Versions and releases** (`docs/releasing.md`). To
   release a pedal made before this, copy
   `flowerbox/template/.github/workflows/release.yml` to the same path in the

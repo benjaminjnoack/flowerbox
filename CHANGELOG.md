@@ -7,6 +7,12 @@ a newer flowerbox is in [CHANGES.md](CHANGES.md).
 
 ## [Unreleased]
 
+### Added
+
+- The computer no longer goes to sleep during bench tests and `scope.py`
+  measurements. `tools/bench/awake.py -- <command>` does the same for any
+  other long job.
+
 ### Fixed
 
 - `tools/update.sh vX.Y.Z` named the tag's own object in its commit message
