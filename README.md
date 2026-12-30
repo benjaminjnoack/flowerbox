@@ -23,11 +23,12 @@ bypassed. It is what checks `core/` on hardware.
 | Control | Function |
 |---------|----------|
 | Knobs VR1-VR6 | Read and reported as `vr1`…`vr6` (0..1); unused by the passthrough |
-| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass |
+| Footswitch FSW1 | Each press switches the effect on or off |
+| Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | Seed3 user LED (on the module) | Remote-control traffic: lit while a command is handled (at least 50 ms) |
-| SW1, SW4, SW5, FSW1, FSW2 | Free; a pedal declares them as settings (`core/effect.h`) |
+| SW1, SW4, SW5, FSW2 | Free; a pedal declares them as settings (`core/effect.h`) |
 | LED2, expression, MIDI | Free; LED2 through `effect::UpdateUi` |
 
 Connections: guitar into IN LEFT (J2). OUT LEFT (J3) and OUT RIGHT (J5)
@@ -38,7 +39,8 @@ because a cable there adds hum.
 ## Remote control
 
 Over USB serial on the **kit's USB-C (J7)**. With SW2 on remote, a script
-sets the knobs and SW3; the hardware is ignored until SW2 goes back.
+sets the knobs and the effect on or off; the hardware is ignored until SW2
+goes back.
 
 | Command | Effect |
 |---------|--------|
@@ -87,7 +89,7 @@ flash instead, which replaces the bootloader. Full steps:
 | Path | What |
 |------|------|
 | `core/effect.h` | The interface a pedal implements: knob names, settings, `Init`, `SetParams`, `Process`, `UpdateUi` |
-| `core/main.cpp` | Hardware, audio callback, SW2/SW3 and settings handling, LED1 |
+| `core/main.cpp` | Hardware, audio callback, SW2, SW3, FSW1 and settings handling, LED1 |
 | `core/pedal_state.h` | State shared by the audio callback and the remote commands |
 | `core/remote_commands.*` | The remote command set |
 | `core/remote_serial.*` | Non-blocking line-based USB CDC on J7 |

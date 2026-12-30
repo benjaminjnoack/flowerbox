@@ -23,7 +23,7 @@ calls it (libDaisy `src/pedal_devkit.cpp:5-46`; [libdaisy.md](libdaisy.md)).
 | Tactile button | SW5 | TAC_SW5 | D28 (PA2) | `sw5` | To GND when pressed |
 | Toggle ON-OFF-ON | SW1 | TOG_SW1_A / _B | D8 (PG11) / D7 (PG10) | `sw1` (`Switch3`) | Each end pulls one pin to GND; centre neither |
 | Toggle ON-ON | SW2 | TOG_SW2 | D9 (PB4) | `sw2` | GND in one position, open in the other. flowerbox: local/remote |
-| Toggle ON-ON | SW3 | TOG_SW3 | D22 (PA5) | `sw3` | As SW2. flowerbox: effect on/bypass |
+| Toggle ON-ON | SW3 | TOG_SW3 | D22 (PA5) | `sw3` | As SW2. flowerbox: effect on/bypass, with FSW1 |
 | LED, red | LED1, R43 1K | LED_MONO_1 | D24 (PA1) | `led1` | Active high |
 | LED, RGB (common cathode) | LED2, 2K each | LED_R / _G / _B | D25 (PA0) / D27 (PG9) / D26 (PD11) | `led2` | Active high; `RgbLed::Init` order is R, G, B |
 | MIDI out (DIN) | J11 | MIDI_TX | D13 (PB6) | `midi` | USART1 TX, via R59 10R at 3.3 V |
@@ -142,6 +142,12 @@ Found while building on libDaisy's Pedal class (libDaisy v9.0.0).
 - **Footswitches and tactile buttons** are momentary: use `RisingEdge()` to
   toggle a state. Footswitch 1 toggling bypass, with LED1, worked
   (2026-12-12).
+- **Effect on/off in flowerbox:** each press of FSW1 switches it; moving SW3
+  sets it to the lever's position; the last action wins. `core/main.cpp`
+  doesn't use `RisingEdge()` alone for these, because it is true again after a
+  single open reading of a closed contact (`src/hid/switch.h:65`, `state_ ==
+  0x7f`), and `Pressed()` drops out for 8 readings (`:74`). It keeps its own
+  state, which changes only after 7 equal readings.
 
 ## As shipped (user observations, 2026-12-12)
 

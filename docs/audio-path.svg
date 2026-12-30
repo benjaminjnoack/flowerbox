@@ -105,7 +105,7 @@
   <text class="b c" x="1067.5" y="258">AudioCallback · core/main.cpp</text>
   <text class="src c" x="1067.5" y="274">(in, out, size = 48)</text>
   <text class="t" x="945" y="296">1. hw.UpdateAllControls()</text>
-  <text class="t" x="945" y="314">2. knobs + SW3 (or remote) → SetParams</text>
+  <text class="t" x="945" y="314">2. knobs, SW3, FSW1 (or remote) → SetParams</text>
   <text class="t" x="945" y="332">3. each sample: wet = effect::Process(dry),</text>
   <text class="t" x="945" y="348">    dry = in[0][i]  (J2 only)</text>
   <text class="t" x="945" y="366">4. out[0][i] = out[1][i] = on ? wet : dry</text>
@@ -200,7 +200,7 @@
   <text class="t" x="1262" y="278">ADC1 + DMA, continuous → hw.pot[n]</text>
 
   <rect class="box loop" x="1250" y="300" width="255" height="50" rx="6"/>
-  <text class="b" x="1262" y="320">SW2, SW3 toggles</text>
+  <text class="b" x="1262" y="320">SW2, SW3 toggles, FSW1</text>
   <text class="t" x="1262" y="338">GPIO, debounced once per block</text>
 
   <rect class="box loop" x="1250" y="360" width="255" height="70" rx="6"/>

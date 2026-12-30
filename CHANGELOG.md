@@ -7,6 +7,12 @@ a newer flowerbox is in [CHANGES.md](CHANGES.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Footswitch FSW1 switches the effect on and off, as well as SW3. Moving SW3
+  still sets it to the lever's position, and that position decides at power-up.
+  FSW1 is no longer free for a pedal's own settings; FSW2 is.
+
 ### Added
 
 - The computer no longer goes to sleep during bench tests and `scope.py`

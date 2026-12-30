@@ -11,9 +11,10 @@ namespace effect
 const char* const kKnobNames[kNumKnobs]
     = {"vr1", "vr2", "vr3", "vr4", "vr5", "vr6"};
 
-// Settings beyond the knobs and SW3 (core/effect.h): SW1, the tactile
-// buttons, the footswitches, or remote-only test switches. None here. For
-// example, a mid-frequency switch on SW1 and a level-matching test switch:
+// Settings beyond the knobs (core/effect.h): SW1, the tactile buttons,
+// footswitch 2, or remote-only test switches. None here; SW3 and footswitch 1
+// switch the effect on and off, in core/. For example, a mid-frequency switch
+// on SW1 and a level-matching test switch:
 //
 //   const char* const kMidf[]  = {"750", "1160", "1800", nullptr};
 //   const char* const kOnOff[] = {"off", "on", nullptr};

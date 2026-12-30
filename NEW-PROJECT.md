@@ -43,7 +43,8 @@ Before changing anything, flash the untouched pedal
   `id <Name> <rev> built …`;
 - on the bench, `make test` flashes it and passes
   ([docs/testing.md](docs/testing.md));
-- the guitar sounds the same with SW3 on and off; LED1 follows SW3.
+- the guitar sounds the same with the effect on and off; SW3 and FSW1 both
+  switch it, and LED1 follows.
 
 This proves the toolchain, the flashing and the
 [Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal) before any DSP is in
@@ -54,14 +55,15 @@ the way. Start the status log, `STATUS.md`, with the result.
 Everything happens in `effect.cpp`, against `flowerbox/core/effect.h`.
 
 - **Design the controls first:** what each of VR1-VR6 does and its range,
-  and what SW1, the tactile buttons, the footswitches and LED2 do, if
+  and what SW1, the tactile buttons, footswitch FSW2 and LED2 do, if
   anything. Agree it with the user. Put the table in the README "Controls".
 - Rename the knobs in `kKnobNames` (short, lower case; they are the
   remote-control names), add the DSP objects, and fill in `Init`,
   `SetParams` and `Process`. Pick modules from
   [docs/daisysp.md](docs/daisysp.md) and read its quirks. Set
   `USE_DAISYSP_LGPL = 1` in the Makefile for an LGPL module.
-- SW1, SW4/SW5 and the footswitches become **settings**: entries in
+- FSW1 and SW3 switch the effect on and off in every pedal, in `core/`.
+- SW1, SW4/SW5 and FSW2 become **settings**: entries in
   `kSettings` with a name, a source and named values. The effect reads them
   in `Params::setting`, and the remote gets `set <name> <value>` and
   `<name>=` in `get` for free. Remote-only test switches (`match`) are

@@ -29,10 +29,11 @@ Run tools and `make` from the top of the repository you are working in.
 A pedal pins one flowerbox commit. It never copies or edits flowerbox's
 files in its own tree; everything a pedal needs to change is in
 `effect.cpp` through `core/effect.h`: the six knob names, settings for SW1,
-SW4/SW5, the footswitches and remote-only test switches (each gets
+SW4/SW5, footswitch FSW2 and remote-only test switches (each gets
 `set`/`get` over the remote), `Init`, `SetParams`, `Process`, and
-`UpdateUi` for LED2. If a pedal needs something the interface can't do,
-extend flowerbox (below) rather than working around it in the pedal.
+`UpdateUi` for LED2. SW3 and footswitch FSW1 switch the effect on and off in
+every pedal and belong to `core/`. If a pedal needs something the interface
+can't do, extend flowerbox (below) rather than working around it in the pedal.
 
 flowerbox's own `Makefile` builds `template/effect.cpp` on `core/` as the
 "flowerbox" firmware: that is what checks `core/` on hardware.

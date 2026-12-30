@@ -8,7 +8,7 @@
 //                          the physical controls
 //   set <knob> <0..1>      knob names from effect.cpp (vr1..vr6 in the
 //                          template)
-//   set fx on|off          SW3, effect on / bypass
+//   set fx on|off          effect on / bypass (SW3 and FSW1)
 //   set <setting> <value>  the effect's settings (effect::kSettings), one
 //                          of the setting's value names
 //                          ("set" needs SW2 in the remote position)

@@ -13,9 +13,9 @@ text protocol that `tools/bench/pedal_remote.py` and `scope.py` speak.
    `/dev/serial/by-id/usb-Electrosmith_Daisy_Seed_External_*-if00`.
 2. `.venv/bin/python tools/bench/pedal_remote.py id` (in a pedal:
    `flowerbox/tools/bench/pedal_remote.py`): check the build.
-3. **Flip SW2 towards the USB-C ports (remote).** The current knob and SW3
-   settings are copied into the remote values, so nothing jumps. From then
-   on only `set` changes them, and the knobs and SW3 are ignored.
+3. **Flip SW2 towards the USB-C ports (remote).** The current knobs,
+   settings and effect on/off are copied into the remote values, so nothing
+   jumps. From then on only `set` changes them, and the hardware is ignored.
 4. `pedal_remote.py set vr1 0.7`, `set fx on`, `get`, …
 5. Flip SW2 away from the USB-C ports to hand control back to the hardware.
 
@@ -32,7 +32,7 @@ Implemented in `core/remote_commands.cpp`.
 |---------|-------|-------|
 | `id` | `id <project> <version> built <date time> app=flash\|sram\|qspi flowerbox=<version>` | `<project>` is the Makefile's `TARGET`; the versions are `git describe`'s, e.g. `v1.0.0` ([releasing.md](releasing.md#versions)); `app` is where the program runs (`APP_TYPE`, [flashing.md](flashing.md#the-daisy-bootloader)). `scope.py` puts it in the manifest's firmware column |
 | `mode` | `mode remote` / `mode local` | SW2 |
-| `get` | `state t=<ms> mode=… fx=on\|off <setting>=<value> … <knob>=<value> … \| phys fx=… <setting>=… knobs=…` | Values in effect before the `\|`, as `name=value`, then the physical readings. `pedal_remote.py` parses the part before `\|` |
+| `get` | `state t=<ms> mode=… fx=on\|off <setting>=<value> … <knob>=<value> … \| phys fx=… <setting>=… knobs=…` | `phys fx` is what SW3 and FSW1 last set; they keep changing it in remote mode, and it takes effect on return to local. Values in effect before the `\|`, as `name=value`, then the physical readings. `pedal_remote.py` parses the part before `\|` |
 | `set <knob> <0..1>` | `ok <knob>=<value>` or `err …` | Remote mode only. Knob names come from `effect.cpp` (`vr1`…`vr6` in flowerbox), on the knob's own 0..1 scale. The reply comes after the audio callback has run twice with the new value, so a measurement that follows sees it |
 | `set fx on\|off` | `ok fx=on\|off` | Effect on / bypass. `scope.py response` uses it for its reference |
 | `set <setting> <value>` | `ok <setting>=<value>` | The pedal's settings (below); none in flowerbox's passthrough |
@@ -49,7 +49,7 @@ with three decimals by hand, because newlib-nano's `printf` has no `%f`, and
 parsed by hand, because `strtof` adds about 6 KB of flash.
 
 **Settings.** A pedal adds controls with a few named values (SW1, a
-tactile button or footswitch that steps through modes, a test switch such
+tactile button or footswitch FSW2 that steps through modes, a test switch such
 as `match`) as entries in `effect::kSettings` in its `effect.cpp`
 (`core/effect.h`), not in `core/`. Each becomes `set <name> <value>`, a
 `<name>=<value>` field in `state` (before the `|`, and after it for

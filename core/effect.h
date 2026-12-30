@@ -45,10 +45,13 @@ enum class Source
              // low), [1] centre, [2] POS_RIGHT (D8 low); needs 3 choices.
              // POS_LEFT is the lever towards the USB-C ports
              // (docs/pedal-kit.md "Controls in firmware")
-    kSw4,    // tactile buttons and footswitches: each press steps to the
+    kSw4,    // tactile buttons and footswitch 2: each press steps to the
     kSw5,    // next value, wrapping round
-    kFsw1,
     kFsw2,
+    // Footswitch 1 belongs to core/, which switches the effect with it. The
+    // old name gives footswitch 2, so pedals that used it still build.
+    kFsw1 [[deprecated("FSW1 switches the effect on and off; use kFsw2")]]
+    = kFsw2,
 };
 
 struct Setting

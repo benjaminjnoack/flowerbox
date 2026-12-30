@@ -10,7 +10,8 @@ An effect for the Daisy
 | Control | Function |
 |---------|----------|
 | Knobs VR1-VR6 | (to be designed; remote names in `effect.cpp`) |
-| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass |
+| Footswitch FSW1 | Each press switches the effect on or off |
+| Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | Seed3 user LED (on the module) | Remote-control traffic |

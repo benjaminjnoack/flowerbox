@@ -96,7 +96,8 @@ A test that would hold for every pedal belongs in flowerbox's
 The tests see only what J7 and J3 show. Check these by hand, and record them
 in `STATUS.md`:
 
-- knobs, switches, buttons and footswitches, beyond their readings at start;
+- knobs, switches, buttons and footswitches, beyond their readings at start
+  (FSW1 and SW3 both switch the effect: try each after the other);
 - local mode, and SW2 switching between local and remote;
 - LED1, LED2 and the Seed3 user LED;
 - OUT RIGHT (J5), the expression input and MIDI;

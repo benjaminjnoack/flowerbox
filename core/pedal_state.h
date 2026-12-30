@@ -17,7 +17,7 @@ struct PedalState
     // Readings of the physical controls (audio callback). A kRemote
     // setting's reading is its initial value.
     volatile float knob_phys[effect::kNumKnobs];
-    volatile bool  fx_phys; // SW3
+    volatile bool  fx_phys; // SW3 or FSW1, whichever was used last
     volatile int   setting_phys[effect::kMaxSettings];
 
     // Remote values, used while in remote mode. Written by "set" and by

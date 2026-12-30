@@ -8,20 +8,22 @@
 //
 // Controls (libDaisy daisy::pedal_devkit::Hardware, docs/libdaisy.md):
 //   VR1-VR6 (pot[0]-pot[5])  effect knobs, 0..1, names in effect.cpp
-//   SW3 (sw3, toggle on D22) effect on (lever away from the USB-C ports)
-//                            / bypass
+//   FSW1 (fsw_1, D10)        each press switches the effect on or off
+//   SW3 (sw3, toggle on D22) moving it switches the effect on (lever away
+//                            from the USB-C ports) or off (towards them);
+//                            decides at power-up
 //   SW2 (sw2, toggle on D9)  local (away from the USB-C ports) / remote
 //                            (towards them)
 //   LED1                     lit while the effect is on
 //   Seed3 user LED           remote-control traffic (remote_commands.cpp)
-//   SW1, SW4/SW5 (tactile), FSW1/FSW2 (footswitches): the effect's
-//   settings, if it declares any (effect::kSettings)
+//   SW1, SW4/SW5 (tactile), FSW2 (footswitch): the effect's settings, if
+//   it declares any (effect::kSettings)
 //   Free for the effect: LED2 (RGB, through effect::UpdateUi), expression
 //   input, MIDI.
 //
 // Remote control (docs/remote-control.md): text commands over USB CDC on
-// the kit's USB-C port (J7) set the knobs, settings and SW3 from a test
-// script. SW2 selects the mode. In local mode the hardware controls
+// the kit's USB-C port (J7) set the knobs, settings and effect on/off from
+// a test script. SW2 selects the mode. In local mode the hardware controls
 // everything and "set" is refused. Flipping SW2 to remote copies the
 // current hardware settings into the remote values, so nothing jumps; from
 // then on only "set" changes them and the hardware is ignored. Flipping
@@ -62,7 +64,6 @@ int ReadSetting(int i, int prev)
         }
         case effect::Source::kSw4: button = &hw.sw4; break;
         case effect::Source::kSw5: button = &hw.sw5; break;
-        case effect::Source::kFsw1: button = &hw.fsw_1; break;
         case effect::Source::kFsw2: button = &hw.fsw_2; break;
     }
     // Momentary: RisingEdge() is true once per press, after debouncing
@@ -70,6 +71,41 @@ int ReadSetting(int i, int prev)
     if(button && button->RisingEdge() && n > 0)
         return (prev + 1) % n;
     return prev;
+}
+
+// A switch's debounced state. Pressed() drops out and RisingEdge() repeats
+// after a single open reading (libDaisy src/hid/switch.h:65, 74), which would
+// count one press twice or act on a lever nobody moved. This changes only
+// after 7 equal readings (1 ms each), in either direction.
+struct Contact
+{
+    bool closed = false; // to GND: button down, lever away from the USB-C ports
+
+    // Call once after each Debounce(). Returns whether `closed` changed.
+    bool Update(const Switch& s)
+    {
+        const bool was = closed;
+        if(s.RisingEdge())
+            closed = true;
+        else if(s.FallingEdge())
+            closed = false;
+        return closed != was;
+    }
+};
+Contact fx_lever;  // SW3
+Contact fx_button; // FSW1
+
+// Whether the hardware has the effect on, from its previous state: SW3 or
+// FSW1, whichever was used last. After reset it follows SW3: off, then on
+// once a closed SW3 has been debounced. Runs in the audio callback, after
+// UpdateAllControls().
+bool ReadFx(bool prev, bool settled)
+{
+    const bool lever_moved = fx_lever.Update(hw.sw3);
+    const bool pressed     = fx_button.Update(hw.fsw_1) && fx_button.closed;
+    if(lever_moved)
+        return fx_lever.closed;
+    return pressed && settled ? !prev : prev;
 }
 
 void InitSettings()
@@ -125,21 +161,26 @@ bool ReadControls(effect::Params& p)
     // Physical controls. pot[n] is VR(n+1) (libDaisy src/pedal_devkit.h:26).
     for(int i = 0; i < effect::kNumKnobs; i++)
         pedal.knob_phys[i] = hw.pot[i].Value();
+
+    // For the first 250 callbacks (about 0.25 s at 48 kHz / 48-sample
+    // blocks), stay in local mode and ignore FSW1: right after reset the
+    // pots read 0 and the switches read open until the ADC and debouncing
+    // settle. Entering remote mode then would copy those zeros
+    // (docs/pedal-kit.md), and an FSW1 held at power-up would count as a
+    // press.
+    constexpr uint32_t kSettleBlocks = 250;
+    const bool         settled       = pedal.block_count >= kSettleBlocks;
+
     // Toggles: Pressed() means the pin is pulled to ground
     // (src/hid/switch.cpp:13-16, 40-41), which is the lever away from the
     // USB-C ports (user, on SW3, 2026-12-13; docs/pedal-kit.md "Controls in
     // firmware"). SW3 pressed = effect on; SW2 pressed = local mode.
-    pedal.fx_phys = hw.sw3.Pressed();
+    pedal.fx_phys = ReadFx(pedal.fx_phys, settled);
     const int ns  = pedal.num_settings;
     for(int i = 0; i < ns; i++)
         pedal.setting_phys[i] = ReadSetting(i, pedal.setting_phys[i]);
 
-    // Stay in local mode for the first 250 callbacks (about 0.25 s at
-    // 48 kHz / 48-sample blocks): right after reset the pots read 0 and the
-    // switches read open until the ADC and debouncing settle, and entering
-    // remote mode then would copy those zeros (docs/pedal-kit.md).
-    constexpr uint32_t kSettleBlocks = 250;
-    const bool remote = pedal.block_count >= kSettleBlocks && !hw.sw2.Pressed();
+    const bool remote = settled && !hw.sw2.Pressed();
     if(remote && !pedal.remote_mode)
     {
         // Entering remote mode: start from the hardware settings
