@@ -380,3 +380,17 @@ commit, what was tried and what happened, with links to the captures in
   counters. Before it, lotus's four bypass-related tests passed with the new
   tools. Results not saved. Not tried: battery power, other desktops, and an
   idle run under `awake.py` itself, which makes the same request.
+- 2026-12-30 11:36-13:39: **FSW1 switches the effect on and off, besides SW3**
+  (2ccb165, flashed over J7). Standard setup, no amp. `make test`: 26 passed
+  (bypass +0.20 dB, noise 0.21 mV rms, load 0.47%); results not saved. By hand
+  on the passthrough (user, by 13:39): LED1 matched at every step of:
+  - remote: FSW1 changes nothing; its state applies on return to local;
+  - local: one change per press, and one for a 3 s hold;
+  - SW3 moved after FSW1, from both states: the effect takes the lever's
+    position, or stays if it is already there;
+  - RESET with SW3 at each position, and with FSW1 held: SW3 decides.
+
+  The USB log meant to record these steps caught none of them, so LED1 as the
+  user saw it is the only record. Afterwards `get` read `fx=on`, `phys fx=on`
+  20 s after a reset, as the last step leaves it. Not tried: removing and
+  restoring power, a setting on FSW2, and how switching sounds.
