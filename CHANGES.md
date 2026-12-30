@@ -5,14 +5,14 @@ one), what changed, and what a pedal does about it. `tools/update.sh`
 prints entries that arrive with an update. Changes that need nothing from
 a pedal aren't listed: see [CHANGELOG.md](CHANGELOG.md) and `git log`.
 
-- 2026-12-30: **FSW1 switches the effect on and off**, besides SW3, in every
+- 2026-12-30 (v0.2.0): **FSW1 switches the effect on and off**, besides SW3, in every
   pedal. A pedal that has a setting on FSW1, such as tap tempo, moves it to
   FSW2: change `Source::kFsw1` to `Source::kFsw2` in `effect.cpp`. The old name
   still builds, with a warning, and already reads FSW2. In every pedal, add
   FSW1 to the controls in the README and the garden text, and take SW3's new
   wording from `flowerbox/template/README.md`.
 
-- 2026-12-28: **The bench tools keep the computer awake** while they run
+- 2026-12-28 (v0.2.0): **The bench tools keep the computer awake** while they run
   (`tools/bench/awake.py`). After updating, run `flowerbox/tools/setup.sh`
   once to install jeepney; until then they warn and work as before. Run
   other long jobs under `flowerbox/tools/bench/awake.py -- <command>`.
