@@ -78,7 +78,7 @@ def test_drive_thd(pedal, bench, check, drive, lo, hi):
 - **Don't widen a limit to get a pass.** Find out what changed. If the change
   was intended, move the limit in the same commit.
 - **Absolute gain depends on the leads** (+0.11 dB clipped to the jacks,
-  +0.20 dB on cable ends). Compare with bypass in the same test where
+  +0.20 dB on cable ends, +0.22 dB on the BNC-to-TS cables). Compare with bypass in the same test where
   possible.
 - **Give followers time.** A compressor swept too fast read up to 1.8 dB low
   (oshibana `STATUS.md`, 2026-12-25): pass a longer `settle`.

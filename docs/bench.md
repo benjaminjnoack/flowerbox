@@ -55,16 +55,24 @@ ground. Loopback-checked W1 → CH1 at 1 kHz and 10 mV (user, 2026-12-13).
 This is what "standard" means in a manifest's Setup column (the
 `scope.py --setup` default):
 
-- BNC adapter: JP4 (W1) 0 Ω, JP2/JP3 (CH1/CH2) DC. Probes ×1.
-- W1 to **J2** (IN LEFT) and CH1 to **J3** (OUT LEFT) through two
-  ends of a cut-up TRS guitar cable (a "TRS breakout") plugged into the
-  jacks: probe tip on the tip wire, grabber on the sleeve wire. On the
-  input end the ring wire is twisted in with the sleeve wire, left from
-  profiling a pedal that switches its power through the input ring; J2's
-  ring is not connected, so this makes no difference
-  ([pedal-kit.md](pedal-kit.md#audio-path)). CH2
-  unused, or on the input cable with `--ch2-ref` for gain and phase
-  against the real input.
+- BNC adapter: JP4 (W1) 0 Ω, JP2/JP3 (CH1/CH2) DC.
+- W1 to **J2** (IN LEFT) and CH1 to **J3** (OUT LEFT), each through a
+  **BNC-to-TS cable** (since 2026-12-31, user). CH2 unused, or on the input
+  with `--ch2-ref` for gain and phase against the real input. Leave the
+  cables slack so they don't pull on the AD2 or its USB cable: it dropped off
+  USB while they were being flexed, probably because of the improvised USB
+  patch cable it was on (user, 2026-12-31, flowerbox `STATUS.md`).
+- From the evening of 2026-12-14 until 2026-12-31 the leads were the AD2's
+  probes (×1) on two ends of a cut-up TRS guitar cable (a "TRS breakout")
+  plugged into the jacks: probe tip on the tip wire, grabber on the sleeve
+  wire. The BNC-to-TS cables measure the same: gain within 0.03 dB at 1 kHz,
+  response within -0.02 to +0.04 dB from 24 Hz to 20 kHz, noise and THD
+  unchanged (lotus `bench/2026-12-31-1408-j3-bypass-response-bnc-ts-vs-old-leads.csv`),
+  so captures from both can be compared. On the old leads' input end the
+  ring wire was twisted in with the sleeve wire, left from profiling a pedal
+  that switches its power through the input ring; J2's ring is not
+  connected, so this made no difference
+  ([pedal-kit.md](pedal-kit.md#audio-path)).
 - Until the evening of 2026-12-14 the probes were clipped onto the
   outside of the jacks instead. The gain read against W1 is about
   0.09 dB higher with the cable ends (+0.20 dB against +0.11 dB in

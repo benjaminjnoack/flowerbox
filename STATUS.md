@@ -394,3 +394,20 @@ commit, what was tried and what happened, with links to the captures in
   user saw it is the only record. Afterwards `get` read `fx=on`, `phys fx=on`
   20 s after a reset, as the last step leaves it. Not tried: removing and
   restoring power, a setting on FSW2, and how switching sounds.
+- 2026-12-31 14:04-14:13: **BNC-to-TS cables replace the probes on cut cable
+  ends** as the standard leads (user: not obviously worse, and much more
+  convenient). Checked on lotus v2.0.0, already on the board; nothing
+  flashed. W1 to J2, CH1 to J3, J7 connected, laptop on external power, no
+  amp. Captures are in lotus's `bench/`, `2026-12-31-14*-bnc-ts*`.
+  - lotus's `make test-only`: 51 passed, 1 skipped (the start-up test).
+  - Bypass: 1 kHz 150 mV at +0.22 dB (old leads +0.19 to +0.20 dB), THD
+    0.06-0.07%, noise 0.20-0.21 mV rms. Response within -0.02 to +0.04 dB of
+    the old leads, 24 Hz-20 kHz. Gain steady to 0.004 dB over 20 s untouched.
+  - Both cables flexed and the plugs turned for 60 s (user), 94% of it
+    recorded: no dropouts, gain +0.21 to +0.23 dB in every 5 ms slice. Three
+    disturbances of up to 2 mV in DC, cause not known.
+  - The AD2 dropped off USB 8 times in 12 s (14:11:21-14:11:33) and ended the
+    first attempt at that recording; J7 stayed connected. Probably the
+    improvised USB patch cable it is on, disturbed by the flexing (user). Not
+    confirmed.
+  Not checked: noise with J7 unplugged, and any other cables of the set.
