@@ -411,3 +411,8 @@ commit, what was tried and what happened, with links to the captures in
     improvised USB patch cable it is on, disturbed by the flexing (user). Not
     confirmed.
   Not checked: noise with J7 unplugged, and any other cables of the set.
+- 2026-12-31 by 19:25, released 19:47: **0.2.0 released**. The `.bin` GitHub Actions
+  built, downloaded (checksums OK) and flashed over J7 (`make release-check`):
+  `id` reports `v0.2.0`, 26 passed, load 0.47%; results not
+  saved. Standard setup, no amp. Not checked: a guitar, an amp, the controls by
+  hand, flashing it from the Community Garden. Left on the board: lotus 2.0.0.
