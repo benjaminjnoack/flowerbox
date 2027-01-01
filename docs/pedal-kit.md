@@ -16,7 +16,7 @@ calls it (libDaisy `src/pedal_devkit.cpp:5-46`; [libdaisy.md](libdaisy.md)).
 |----------|----------------|-----|-------------------|-----------------|-------|
 | Audio in L / R | J2 / J4 | CODEC_IN_L / _R | Seed3 pins 16 / 17 | `in[0]` / `in[1]` | 1 MΩ input buffer; see "Audio path" |
 | Audio out L / R | J3 / J5 | CODEC_OUT_L / _R | Seed3 pins 18 / 19 | `out[0]` / `out[1]` | |
-| Pots 1-6 | VR1-VR6 (10K B) | POT_1-POT_6 | D15-D20 (PC0, PA3, PB1, PA7, PA6, PC1) | `pot[0]`-`pot[5]` | 0 to +3V3_A |
+| Pots 1-6 | VR1-VR6 (10K B) | POT_1-POT_6 | D15-D20 (PC0, PA3, PB1, PA7, PA6, PC1) | `pot[0]`-`pot[5]` | 0 to +3V3_A. Two rows of three, VR1-VR3 above VR4-VR6 (Pedal pinout sheet v1.0.0) |
 | Expression pedal | J6 (TRS) | ADC_EXPRESSION | D21 (PC4) | `expression` | Ring = +5V_A via 100R, tip = wiper; buffered and scaled 0-5 V → 0-3.33 V |
 | Footswitch 1 / 2 | FSW_1 / FSW_2 | GPIO_FSW_1 / _2 | D10 (PB5) / D23 (PA4) | `fsw_1` / `fsw_2` | To GND when pressed |
 | Tactile button | SW4 | TAC_SW4 | D0 (PB12) | `sw4` | To GND when pressed |
